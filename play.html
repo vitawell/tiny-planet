@@ -18,7 +18,7 @@ canvas{display:block}
 .btn{position:fixed;right:24px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:14px}
 #up{bottom:110px}#down{bottom:30px}
 #web{bottom:190px;font-size:26px}#web.on{background:rgba(255,70,70,.55);border-color:#fff}
-#fly{bottom:270px;font-size:26px}#fly.on{background:rgba(90,170,255,.6);border-color:#fff}
+#fly{bottom:270px;font-size:26px}#fly svg{pointer-events:none;display:block}#fly.on{background:rgba(90,170,255,.6);border-color:#fff}
 #view{right:auto;left:24px;bottom:170px;width:52px;height:52px;font-size:13px}
 #feed{right:auto;left:24px;bottom:232px;width:52px;height:52px;font-size:24px}
 #aim{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(255,255,255,.55);border-radius:50%;pointer-events:none;display:none}
@@ -47,7 +47,7 @@ canvas{display:block}
 <div class="btn" id="up">跳</div>
 <div class="btn" id="down" style="display:none">潜</div>
 <div class="btn" id="web" title="蜘蛛侠模式（Q）">🕸️</div>
-<div class="btn" id="fly" title="飞行模式（G）">🕊️</div>
+<div class="btn" id="fly" title="飞行模式（G）"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
 <div class="btn" id="view" title="切换第一/第三人称（V）">第三</div>
 <div class="btn" id="feed" title="喂食（E）">🍞</div>
 <div id="aim"></div>
@@ -775,6 +775,18 @@ function makeAvatar() {
   g.userData.legs = legs; scene.add(g); return g;
 }
 const avatar = makeAvatar();
+// 飞行时换成一架简约小飞机（白机身、浅灰机翼、橙色机头和尾翼），机头朝 -z，跟着机身俯仰和压坡度
+const avatarBody = [...avatar.children];
+const plane = (() => { const g = new THREE.Group(), L = Math.max(1, role.eye * 2.4), M = c => new THREE.MeshLambertMaterial({ color: c });
+  const b = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w * L, h * L, d * L), M(c)); m.position.set(x * L, y * L, z * L); g.add(m); return m; };
+  b(0.16, 0.16, 0.9, 0xf4f4f0, 0, 0.3, 0);            // 机身
+  b(0.17, 0.17, 0.08, 0xff7a3d, 0, 0.3, -0.47);        // 机头
+  b(1.0, 0.03, 0.2, 0xd9dde2, 0, 0.3, -0.08);          // 主翼
+  b(0.38, 0.025, 0.12, 0xd9dde2, 0, 0.33, 0.38);       // 平尾
+  b(0.025, 0.18, 0.13, 0xff7a3d, 0, 0.45, 0.38);       // 垂尾
+  b(0.1, 0.05, 0.14, 0x9fd3ff, 0, 0.4, -0.18);         // 座舱
+  const prop = b(0.36, 0.03, 0.015, 0x333333, 0, 0.3, -0.52); g.userData.prop = prop;
+  g.visible = false; avatar.add(g); return g; })();
 let thirdP = true, camDist = 2.2 + role.eye * 2.2, camNow = camDist;
 const viewBtn = document.getElementById("view");
 function toggleView(on = !thirdP) { thirdP = on; viewBtn.textContent = on ? "第三" : "第一"; say(on ? "第三人称：看得见自己（滚轮/双指远近）" : "第一人称"); }
@@ -795,7 +807,8 @@ function placeCamera(dt, bob) {
 let faceYaw = yaw;
 function poseAvatar(dt, moving, swimming) {
   if (moving) faceYaw += (((yaw - faceYaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
-  avatar.position.set(px, py, pz); if (flying) { faceYaw = yaw; avatar.rotation.set(fl.pitch - 0.25, faceYaw, -fl.roll, "YXZ"); } else avatar.rotation.set(swimming ? -0.2 : 0, faceYaw, 0, "YXZ");
+  plane.visible = flying; avatarBody.forEach(m => m.visible = !flying); if (flying) plane.userData.prop.rotation.z += dt * 40;
+  avatar.position.set(px, py, pz); if (flying) { faceYaw = yaw; avatar.rotation.set(fl.pitch, faceYaw, -fl.roll, "YXZ"); } else avatar.rotation.set(swimming ? -0.2 : 0, faceYaw, 0, "YXZ");
   avatar.userData.legs.forEach((l, i) => l.rotation.x = moving ? Math.sin(tAll * 12 + i * Math.PI) * 0.6 : 0);
 }
 // 飞行模式（像飞行游戏）：一直往前飞，压坡度转弯，抬头爬升、低头俯冲；油门控制速度。
@@ -809,7 +822,7 @@ const flyHud = document.createElement("div"); flyHud.id = "flyhud"; document.bod
 function toggleFly(on = !flying) { flying = on; flyBtn.classList.toggle("on", on); vy = 0; flyHud.style.display = on ? "block" : "none";
   if (on) { py = Math.max(py + 2, ground(px, pz) + 3); fl.v = fl.thr = 10; fl.roll = 0; fl.pitch = 0.25; }
   else { pitch = Math.max(-0.6, Math.min(0.6, pitch)); px = Math.min(N - 1, Math.max(1, px)); pz = Math.min(N - 1, Math.max(1, pz)); }   // 在岛外降落就落回岸边
-  say(on ? ("ontouchstart" in window ? "起飞！摇杆左右转弯、上下抬头低头，“加速/减速”是油门。再点 🕊️ 降落" : "起飞！A/D 转弯，↑/↓ 抬头低头，W/S 油门。再按 G 降落") : "降落了"); }
+  say(on ? ("ontouchstart" in window ? "起飞！摇杆左右转弯、上下抬头低头，“加速/减速”是油门。再点飞机按钮降落" : "起飞！A/D 转弯，↑/↓ 抬头低头，W/S 油门。再按 G 降落") : "降落了"); }
 function flyStep(dt, fx, sx, up, down) {
   const kPitch = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0) + (keys.Space ? 1 : 0) - (keys.ShiftLeft ? 1 : 0) - jz;   // 摇杆往上推 = 抬头
   const kRoll = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jx;
