@@ -1,17 +1,17 @@
 {
  "world": "豆星",
- "day": 183,
- "day_from": 179,
- "day_to": 183,
- "day_label": "第 179–183 天",
- "issue": 55,
+ "day": 188,
+ "day_from": 184,
+ "day_to": 188,
+ "day_label": "第 184–188 天",
+ "issue": 56,
  "sim_days": 5,
  "more_tomorrow": false,
- "date": "2026-11-29",
+ "date": "2026-11-30",
  "era": "光合纪",
  "season": "秋",
  "weather": "大风",
- "moon": 7,
+ "moon": 4,
  "rust": 0,
  "stromatolites": [
   {
@@ -41,27 +41,27 @@
   },
   {
    "h": 9,
-   "layers": 0,
+   "layers": 1,
    "red": 1,
    "shape": "小穹顶",
    "fabric": "纹层",
-   "match": 0.76,
+   "match": 0.27,
    "id": 1,
    "kind": "球状",
    "cols": [
     "",
     "spp",
     "ssspp",
-    "prrrrrr",
+    "prrrrrrs",
     "spprpprrp",
     "brrrppp",
-    "brrr",
+    "brrrs",
     "brrspp",
     "sprrrppr",
     "prrrrpp",
     "sspp",
     "spp",
-    ""
+    "p"
    ]
   },
   {
@@ -70,7 +70,7 @@
    "red": 2,
    "shape": "疙疙瘩瘩的小丘",
    "fabric": "凝块",
-   "match": 0.09,
+   "match": 0.04,
    "id": 2,
    "kind": "丝状",
    "cols": [
@@ -83,7 +83,7 @@
     "brrrrsrssppppp",
     "brrprrsppp",
     "pprrspp",
-    "pppp",
+    "pppps",
     "",
     "",
     ""
@@ -95,19 +95,19 @@
    "red": 0,
    "shape": "一层薄垫",
    "fabric": "纹层",
-   "match": -0.4,
+   "match": 0.11,
    "id": 3,
    "kind": "球状",
    "cols": [
     "",
     "",
     "",
-    "p",
+    "ps",
     "sspp",
-    "brs",
+    "brsp",
     "bppp",
     "bspp",
-    "s",
+    "spp",
     "",
     "",
     "",
@@ -116,130 +116,129 @@
   }
  ],
  "rain": 0,
- "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=183",
+ "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=188",
  "stats": {
   "地表温度°C": 16,
   "海洋%": 70,
   "大气%": 100,
   "有机物": 100,
-  "氧气%": 8.65,
+  "氧气%": 10.01,
   "海水铁%": 0,
   "现存物种": 13,
   "灭绝物种": 0
  },
  "trend": {
-  "地表温度°C": "12→16",
-  "氧气%": "7.38→8.65"
+  "氧气%": "8.65→10.01"
  },
  "species": [
   {
    "name": "泡芽藻",
    "kind": "藻类",
-   "pop": 5333
-  },
-  {
-   "name": "豆咕菌",
-   "kind": "微生物",
-   "pop": 1223
+   "pop": 5588
   },
   {
    "name": "毛糖菌",
    "kind": "微生物",
-   "pop": 1095
+   "pop": 908
   },
   {
-   "name": "铃砂菌",
+   "name": "豆咕菌",
    "kind": "微生物",
-   "pop": 1057
-  },
-  {
-   "name": "蓝砂菌",
-   "kind": "微生物",
-   "pop": 1009
-  },
-  {
-   "name": "苔噗菌",
-   "kind": "微生物",
-   "pop": 995
+   "pop": 905
   },
   {
    "name": "圆芽菌",
    "kind": "微生物",
-   "pop": 995
+   "pop": 740
   },
   {
-   "name": "噗圆菌",
+   "name": "蓝砂菌",
    "kind": "微生物",
-   "pop": 970
+   "pop": 734
+  },
+  {
+   "name": "苔噗菌",
+   "kind": "微生物",
+   "pop": 731
+  },
+  {
+   "name": "铃砂菌",
+   "kind": "微生物",
+   "pop": 654
   },
   {
    "name": "雾圆菌",
    "kind": "微生物",
-   "pop": 933
-  },
-  {
-   "name": "噗铃菌",
-   "kind": "微生物",
-   "pop": 836
+   "pop": 617
   },
   {
    "name": "圆绒菌",
    "kind": "微生物",
-   "pop": 776
-  },
-  {
-   "name": "蓝软菌",
-   "kind": "微生物",
-   "pop": 722
+   "pop": 592
   },
   {
    "name": "芽毛菌",
    "kind": "微生物",
-   "pop": 668
+   "pop": 577
+  },
+  {
+   "name": "噗铃菌",
+   "kind": "微生物",
+   "pop": 576
+  },
+  {
+   "name": "蓝软菌",
+   "kind": "微生物",
+   "pop": 565
+  },
+  {
+   "name": "噗圆菌",
+   "kind": "微生物",
+   "pop": 555
   }
  ],
  "events": [
   {
    "icon": "🦠",
-   "who": "雾圆菌",
-   "what": "在热泉边挤成一团团，数量约 3581。",
-   "day": 179,
-   "tag": "第179天"
+   "who": "蓝砂菌",
+   "what": "在热泉边挤成一团团，数量约 921。",
+   "day": 184,
+   "tag": "第184天"
+  },
+  {
+   "icon": "🟢",
+   "who": "泡芽藻",
+   "what": "把浅海染成淡绿色，数量约 5354。",
+   "day": 184,
+   "tag": "第184天"
   },
   {
    "icon": "🦠",
-   "who": "蓝砂菌",
-   "what": "又分裂了好几轮，现在约 1908 个。",
-   "day": 180,
-   "tag": "第180天"
+   "who": "圆芽菌",
+   "what": "在热泉边挤成一团团，数量约 841。",
+   "day": 185,
+   "tag": "第185天"
   },
   {
-   "icon": "🌙",
-   "who": "小月亮",
-   "what": "亏凸月，静静看着下面。",
-   "day": 181,
-   "tag": "第181天"
+   "icon": "🦠",
+   "who": "芽毛菌",
+   "what": "在热泉边挤成一团团，数量约 560。（5 天里 2 次）",
+   "day": 186,
+   "tag": "第186天"
+  },
+  {
+   "icon": "🦠",
+   "who": "豆咕菌",
+   "what": "在热泉边挤成一团团，数量约 994。",
+   "day": 186,
+   "tag": "第186天"
   },
   {
    "icon": "🌧️",
    "who": "雨",
-   "what": "暴雨下了一整天，海洋覆盖到 70%。（5 天里 3 次）",
-   "day": 182,
-   "tag": "第182天"
-  },
-  {
-   "icon": "⚡",
-   "who": "闪电",
-   "what": "劈进浅海，水里多了一些奇怪的小分子。（5 天里 3 次）",
-   "day": 182,
-   "tag": "第182天"
-  },
-  {
-   "icon": "🦠",
-   "who": "毛糖菌",
-   "what": "又分裂了好几轮，现在约 1294 个。（5 天里 2 次）",
-   "day": 182,
-   "tag": "第182天"
+   "what": "小雨下了一整天，海洋覆盖到 70%。（5 天里 3 次）",
+   "day": 187,
+   "tag": "第187天"
   }
  ]
 }
