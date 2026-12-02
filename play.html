@@ -480,11 +480,17 @@ let stromaSaid = -1;
 const bubbles = vents.length ? particles(vents.length * 40, 0xdff4ff, 0.12) : null, bubState = [];
 if (bubbles) for (let i = 0; i < vents.length * 40; i++) bubState.push({ v: i % vents.length, t: Math.random() * 4 });
 const microbe = species.find(s => s.kind === "微生物");
-let colony = null, colState = [];
+let colony = null, colFlag = null, colHalo = null, colState = [];
+const colDim = new THREE.Color(0x3f6b4a), colLit = new THREE.Color(0xa8ff8e), colC = new THREE.Color(), colK = new THREE.Color(0x000000);
 if (microbe && vents.length) {
   const n = Math.min(160, 30 + Math.round((parseFloat(microbe.pop) || 50) * 1.2));
-  colony = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: 0xa8ff9a }), n); colony.frustumCulled = false; scene.add(colony);
-  for (let i = 0; i < n; i++) { const [vx, vz] = vents[i % vents.length]; colState.push({ x: vx + 0.5, z: vz + 0.5, y: H[vx][vz] + 0.4, r: 0.4 + Math.random() * 1.6, a: Math.random() * 6.28, h: Math.random() * 2, s: 0.3 + Math.random() }); }
+  // 体素风杆菌：方块身体 + 身后 3 节会摆的白色鞭毛 + 吃饱后的光晕（参考 Rule Petri 的杆状身体、摆动鞭毛与吃饱发光）。
+  // 没吃饱：暗绿、偏瘦小、鞭毛摆得慢、不发光；吃饱：亮绿、胀大一圈、外面罩一层淡光，过两分钟左右又慢慢饿回去。
+  colony = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), n); colony.frustumCulled = false; scene.add(colony);
+  colFlag = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xe6f2ec }), n * 3); colFlag.frustumCulled = false; scene.add(colFlag);
+  colHalo = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }), n); colHalo.frustumCulled = false; scene.add(colHalo);
+  for (let i = 0; i < n; i++) { colony.setColorAt(i, colDim); colHalo.setColorAt(i, colK); }
+  for (let i = 0; i < n; i++) { const [vx, vz] = vents[i % vents.length]; colState.push({ x: vx + 0.5, z: vz + 0.5, y: H[vx][vz] + 0.4, r: 0.4 + Math.random() * 1.6, a: Math.random() * 6.28, h: Math.random() * 2, s: 0.3 + Math.random(), full: 0.1 + Math.random() * 0.25, ph: Math.random() * 6.28, hx0: 0, hz0: 1, hy0: 0 }); }
 }
 
 // ---------- 喂食：只在本机画面里生效，不写存档、不改世界线 ----------
@@ -970,7 +976,7 @@ function step(dt) {
   if (bubbles) { const a = bubbles.geometry.attributes.position.array; bubState.forEach((b, i) => { b.t += dt; const [vx, vz] = vents[b.v], y0 = H[vx][vz] + 1.6, top = seaLevel + 0.8;
       if (y0 + b.t * 1.2 > top) b.t = 0; a[i * 3] = vx + 0.5 + Math.sin(b.t * 3 + i) * 0.15; a[i * 3 + 1] = y0 + b.t * 1.2; a[i * 3 + 2] = vz + 0.5 + Math.cos(b.t * 2 + i) * 0.15; }); bubbles.geometry.attributes.position.needsUpdate = true; }
   foodStep(dt);
-  if (colony) { const m = new THREE.Matrix4(); colState.forEach((c, i) => {
+  if (colony) { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), vP = new THREE.Vector3(), vS = new THREE.Vector3(), vD = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1); colState.forEach((c, i) => {
       // 菌不绕圈：贴在热泉边，按“直跑一下、翻滚一下”的方式原地乱抖（run-and-tumble）。
       // 6 格内海底有食物时，朝食物方向的直跑会更长，整体慢慢偏过去（趋化），速度已比真实放大很多倍。
       if (c.cx == null) { const a0 = c.a; c.hx = c.x + Math.cos(a0) * c.r; c.hy = c.y + c.h * 0.5; c.hz = c.z + Math.sin(a0) * c.r;
@@ -985,7 +991,23 @@ function step(dt) {
       if (c.tumble > 0) c.tumble -= dt;
       else { const v = 0.35 * (0.6 + c.s * 0.5) * dt; c.cx += c.dx * v; c.cy += c.dy * v; c.cz += c.dz * v; }
       const g = ground(c.cx, c.cz); c.cy = Math.max(g + 0.1, Math.min(SURF - 0.3, c.cy));
-      m.makeTranslation(c.cx, c.cy, c.cz); colony.setMatrixAt(i, m); }); colony.instanceMatrix.needsUpdate = true; }
+      // 吃：贴到海底食物旁边就慢慢吃饱；不吃就慢慢饿回去
+      if (c.tg && c.tg.amt > 0 && Math.hypot(c.tg.x - c.cx, c.tg.z - c.cz) < 0.8) { c.full = Math.min(1, c.full + dt * 0.12); c.tg.amt -= dt * 0.003; }
+      else c.full = Math.max(0.1, c.full - dt * 0.006);
+      if (c.dx || c.dz || c.dy) { c.hx0 += (c.dx - c.hx0) * Math.min(1, dt * 8); c.hy0 += (c.dy * 0.6 - c.hy0) * Math.min(1, dt * 8); c.hz0 += (c.dz - c.hz0) * Math.min(1, dt * 8); }
+      vD.set(c.hx0, c.hy0, c.hz0); if (vD.lengthSq() < 1e-4) vD.set(0, 0, 1); vD.normalize(); q.setFromUnitVectors(Z, vD);
+      const f = c.full, w = 0.055 * (0.8 + 0.45 * f), L = 0.17 * (0.9 + 0.3 * f);
+      vP.set(c.cx, c.cy, c.cz); vS.set(w, w, L); m.compose(vP, q, vS); colony.setMatrixAt(i, m);
+      colC.copy(colDim).lerp(colLit, f); colony.setColorAt(i, colC);
+      const gl = Math.max(0, (f - 0.45) / 0.55); vS.set(w * 2.2, w * 2.2, L * 1.45); m.compose(vP, q, vS); colHalo.setMatrixAt(i, m);
+      colC.copy(colK).lerp(colLit, gl * (0.75 + 0.25 * Math.sin(tAll * 3 + i))); colHalo.setColorAt(i, colC);
+      // 鞭毛：直跑时在身后快速摆，翻滚时散开慢摆；吃饱了更有劲
+      c.ph += dt * (c.tumble > 0 ? 7 : 22) * (0.7 + 0.5 * f);
+      const sx = -vD.z, sz = vD.x, sl = Math.hypot(sx, sz) || 1;
+      for (let k = 1; k <= 3; k++) { const back = L / 2 + 0.03 + (k - 0.5) * 0.05, amp = 0.022 * k * (c.tumble > 0 ? 1.8 : 1), sw = Math.sin(c.ph - k * 1.3) * amp;
+        vP.set(c.cx - vD.x * back + sx / sl * sw, c.cy - vD.y * back + Math.cos(c.ph * 0.7 - k) * amp * 0.4, c.cz - vD.z * back + sz / sl * sw);
+        vS.set(0.018, 0.018, 0.055); m.compose(vP, q, vS); colFlag.setMatrixAt(i * 3 + k - 1, m); } });
+    colony.instanceMatrix.needsUpdate = true; colony.instanceColor.needsUpdate = true; colFlag.instanceMatrix.needsUpdate = true; colHalo.instanceMatrix.needsUpdate = true; colHalo.instanceColor.needsUpdate = true; }
 
   flash.style.opacity = Math.max(0, (+flash.style.opacity || 0) - dt * 2);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) toast.style.display = "none"; }
