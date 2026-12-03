@@ -629,6 +629,55 @@ let px, pz;
   [px, pz] = best || [N / 2, N / 2];
 }
 let py = role.mode === "swim" ? seaLevel + 0.2 : ground(px, pz), vy = 0, yaw = Math.atan2(-(VX + 0.5 - px), -(VZ + 0.5 - pz)), pitch = 0.05;
+// ---------- 藻：浅海里漂着的一丝丝藻丝和一小团一小团的藻 ----------
+// 原型是蓝细菌：几微米的小细胞首尾相连成一根丝（像念珠藻、颤藻），也有的挤成一个小圆团；在有光的浅水里慢慢漂、轻轻扭，
+// 光合作用吐出的氧气变成一串串小泡往上冒。大小和菌一样放大了很多倍，数量随当天藻的数量变。
+let algaeStep = null;
+const algaeSp = species.find(s => s.kind === "藻类");
+if (algaeSp && seaLevel) {
+  const shallow = waterCells.filter(([x, z, h]) => seaLevel - h <= 4 && seaLevel - h >= 0.6);
+  if (shallow.length) {
+    const pop = parseFloat(algaeSp.pop) || 100, NF = Math.min(260, 60 + Math.round(pop / 30)), SEG = 8, NB = Math.round(NF * 0.35), BALL = 7;
+    const near = shallow.reduce((b, c) => Math.hypot(c[0] - px, c[1] - pz) < Math.hypot(b[0] - px, b[1] - pz) ? c : b);
+    const patches = [near, near]; for (let i = 0; i < 12; i++) patches.push(shallow[Math.floor(Math.random() * shallow.length)]);   // 一片片藻华，出生点旁边一定有一片
+    const pick = () => { const [x, z] = patches[Math.floor(Math.random() * patches.length)], r = Math.random() * 3.2, a = Math.random() * 6.283;
+      return [x + 0.5 + Math.cos(a) * r, z + 0.5 + Math.sin(a) * r]; };
+    const cA = new THREE.Color(0x2f9e5a), cB = new THREE.Color(0x46c47a), cH = new THREE.Color(0xc8dc72), cBall = new THREE.Color(0x5fd08a);
+    const segM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), NF * SEG + NB * BALL); segM.frustumCulled = false; scene.add(segM);
+    const fil = [], ball = [];
+    for (let i = 0; i < NF; i++) { const [x, z] = pick(); fil.push({ x, z, y: Math.random(), a: Math.random() * 6.283, ph: Math.random() * 6.283, sp: 0.6 + Math.random() * 0.8, n: 5 + Math.floor(Math.random() * (SEG - 4)) });
+      for (let k = 0; k < SEG; k++) segM.setColorAt(i * SEG + k, k === 0 || k === SEG - 1 && Math.random() < 0.5 ? cH : k % 2 ? cA : cB); }   // 两头偶尔一颗淡黄的“异形胞”
+    for (let i = 0; i < NB; i++) { const [x, z] = pick(); ball.push({ x, z, y: Math.random(), ph: Math.random() * 6.283 });
+      for (let k = 0; k < BALL; k++) segM.setColorAt(NF * SEG + i * BALL + k, k ? cBall : cA); }
+    segM.instanceColor.needsUpdate = true;
+    const NO = Math.round(NF * 0.6), oxy = particles(NO, 0xeaffff, 0.07), oxS = [];
+    for (let i = 0; i < NO; i++) oxS.push({ f: Math.floor(Math.random() * NF), t: Math.random() * 3, x: 0, y: -99, z: 0 });
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), vP = new THREE.Vector3(), vS = new THREE.Vector3(0.05, 0.05, 0.06), vB = new THREE.Vector3(0.065, 0.065, 0.065), hid = new THREE.Vector3(0, 0, 0);
+    const yAt = (o, x, z) => { const g = ground(x, z) + 0.2, top = SURF - 0.15; return g + (Math.max(g, top) - g) * (0.35 + 0.6 * o.y); };
+    algaeStep = (dt, t) => {
+      fil.forEach((o, i) => {
+        o.a += Math.sin(t * 0.13 + o.ph) * dt * 0.25; const cx = o.x + Math.sin(t * 0.07 * o.sp + o.ph) * 0.8, cz = o.z + Math.cos(t * 0.06 * o.sp + o.ph * 1.3) * 0.8;
+        const cy = yAt(o, cx, cz) + Math.sin(t * 0.5 + o.ph) * 0.06, dx = Math.cos(o.a), dz = Math.sin(o.a);
+        o.hx = cx; o.hy = cy; o.hz = cz;
+        for (let k = 0; k < SEG; k++) { const id = i * SEG + k;
+          if (k >= o.n) { m.compose(hid, q, hid); segM.setMatrixAt(id, m); continue; }
+          const u = (k - o.n / 2) * 0.062, w = Math.sin(t * 1.4 * o.sp - k * 0.7 + o.ph) * 0.035 * (0.4 + Math.abs(k - o.n / 2) / o.n * 1.6);   // 两头扭得多
+          vP.set(cx + dx * u - dz * w, cy + Math.cos(t * 1.1 + k * 0.6 + o.ph) * 0.012, cz + dz * u + dx * w);
+          e.set(0, -o.a + Math.PI / 2 + Math.cos(t * 1.4 * o.sp - k * 0.7 + o.ph) * 0.5, 0); q.setFromEuler(e); m.compose(vP, q, vS); segM.setMatrixAt(id, m); } });
+      ball.forEach((o, i) => { const cx = o.x + Math.sin(t * 0.05 + o.ph) * 0.6, cz = o.z + Math.cos(t * 0.045 + o.ph) * 0.6, cy = yAt(o, cx, cz) + Math.sin(t * 0.4 + o.ph) * 0.08;
+        e.set(t * 0.3 + o.ph, t * 0.4, 0); q.setFromEuler(e);
+        for (let k = 0; k < BALL; k++) { const a = k * 1.047 + t * 0.4 + o.ph, r = k ? 0.075 : 0;
+          vP.set(cx + Math.cos(a) * r, cy + (k % 2 ? 0.03 : -0.03) * (k ? 1 : 0), cz + Math.sin(a) * r); m.compose(vP, q, vB); segM.setMatrixAt(NF * SEG + i * BALL + k, m); } });
+      segM.instanceMatrix.needsUpdate = true;
+      const arr = oxy.geometry.attributes.position.array;
+      oxS.forEach((b, i) => { b.t += dt; const f = fil[b.f];
+        if (b.y < -50 || b.y > SURF - 0.05) { if (b.t < 0) { arr[i * 3 + 1] = -99; return; } b.x = f.hx; b.y = f.hy; b.z = f.hz; b.t = -Math.random() * 4; }
+        else if (b.t >= 0) { b.y += dt * 0.55; b.x += Math.sin(t * 3 + i) * dt * 0.05; }
+        arr[i * 3] = b.x; arr[i * 3 + 1] = b.t < 0 ? -99 : b.y; arr[i * 3 + 2] = b.z; });
+      oxy.geometry.attributes.position.needsUpdate = true;
+    };
+  }
+}
 const keys = {}; addEventListener("keydown", e => keys[e.code] = true); addEventListener("keyup", e => keys[e.code] = false);
 let jx = 0, jz = 0, upHeld = false, downHeld = false;
 const joy = document.getElementById("joy"), knob = document.getElementById("knob");
@@ -789,9 +838,9 @@ function makeAvatar() {
     const c = 0x7fd48a; box(0.44, 0.44, 0.95, c, 0, 0.32, 0); box(0.3, 0.3, 0.12, c, 0, 0.32, -0.53); box(0.3, 0.3, 0.12, c, 0, 0.32, 0.53);
     eyes(0.4, -0.6, 0.08, 0.08); const fl = []; for (let i = 0; i < 4; i++) fl.push(box(0.07, 0.07, 0.2, 0xe6f2ec, 0, 0.32, 0.68 + i * 0.18));
     g.userData.flag = fl; g.userData.flagS = s; }
-  else if (k === "藻类") { const c = 0x3fbf7a;
-    box(0.7, 0.55, 0.7, c, 0, 0.45, 0); box(0.5, 0.3, 0.5, c, 0, 0.8, 0); eyes(0.55, -0.36, 0.14, 0.1);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; legs.push(box(0.06, 0.25, 0.06, 0xe8f6ff, Math.sin(a) * 0.36, 0.15, Math.cos(a) * 0.36)); } }
+  else if (k === "藻类") {   // 和浅海里的藻一个样：一串首尾相连的绿色小方块（藻丝），头一颗淡黄带眼睛，游的时候整串像波浪一样扭
+    const ch = []; for (let i = 0; i < 7; i++) ch.push(box(0.3, 0.3, 0.3, i === 0 ? 0xc8dc72 : i % 2 ? 0x2f9e5a : 0x46c47a, 0, 0.3, -0.45 + i * 0.31));
+    eyes(0.36, -0.61, 0.07, 0.07); g.userData.chain = ch; g.userData.chainS = s; }
   else if (k === "鱼" || k === "软体") { box(0.4, 0.4, 0.9, 0xf0a040, 0, 0.45, 0); box(0.35, 0.45, 0.06, 0xd07a20, 0, 0.45, 0.5); eyes(0.55, -0.46, 0.14); }
   else if (k === "虫") { for (let i = 0; i < 4; i++) box(0.32, 0.28, 0.3, i % 2 ? 0x6fa84a : 0x86c25a, 0, 0.18, i * 0.28 - 0.3); eyes(0.25, -0.46, 0.08); }
   else if (k === "植物") { box(0.12, 0.9, 0.12, 0x3f7d3a, 0, 0.45, 0); box(0.5, 0.08, 0.25, 0x5fbf4a, -0.2, 0.7, 0); box(0.5, 0.08, 0.25, 0x5fbf4a, 0.2, 0.55, 0);
@@ -837,6 +886,8 @@ function poseAvatar(dt, moving, swimming) {
   plane.visible = flying; avatarBody.forEach(m => m.visible = !flying); if (flying) plane.userData.prop.rotation.z += dt * 40;
   avatar.position.set(px, py, pz); if (flying) { faceYaw = yaw; avatar.rotation.set(fl.pitch, faceYaw, -fl.roll, "YXZ"); } else avatar.rotation.set(swimming ? -0.2 : 0, faceYaw, 0, "YXZ");
   avatar.userData.legs.forEach((l, i) => l.rotation.x = moving ? Math.sin(tAll * 12 + i * Math.PI) * 0.6 : 0);
+  if (avatar.userData.chain) { const cs = avatar.userData.chainS; avatar.userData.chain.forEach((b, i) => { if (!i) return;
+      b.position.x = Math.sin(tAll * (moving ? 7 : 2.5) - i * 0.8) * 0.045 * i * cs; b.rotation.y = Math.cos(tAll * (moving ? 7 : 2.5) - i * 0.8) * 0.35; }); }
   if (avatar.userData.flag) { const fs = avatar.userData.flagS; avatar.userData.flag.forEach((f, i) => { const amp = 0.05 * (i + 1) * fs;
       f.position.x = Math.sin(tAll * (moving ? 18 : 6) - i * 1.2) * amp; f.position.y = (0.32 + Math.cos(tAll * (moving ? 12 : 4) - i) * 0.015 * (i + 1)) * fs; }); }
 }
@@ -983,6 +1034,7 @@ function step(dt) {
   if (bubbles) { const a = bubbles.geometry.attributes.position.array; bubState.forEach((b, i) => { b.t += dt; const [vx, vz] = vents[b.v], y0 = H[vx][vz] + 1.6, top = seaLevel + 0.8;
       if (y0 + b.t * 1.2 > top) b.t = 0; a[i * 3] = vx + 0.5 + Math.sin(b.t * 3 + i) * 0.15; a[i * 3 + 1] = y0 + b.t * 1.2; a[i * 3 + 2] = vz + 0.5 + Math.cos(b.t * 2 + i) * 0.15; }); bubbles.geometry.attributes.position.needsUpdate = true; }
   foodStep(dt);
+  if (algaeStep) algaeStep(dt, tAll);
   if (colony) { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), vP = new THREE.Vector3(), vS = new THREE.Vector3(), vD = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1); colState.forEach((c, i) => {
       // 菌不绕圈：贴在热泉边，按“直跑一下、翻滚一下”的方式原地乱抖（run-and-tumble）。
       // 6 格内海底有食物时，朝食物方向的直跑会更长，整体慢慢偏过去（趋化），速度已比真实放大很多倍。
