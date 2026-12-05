@@ -186,15 +186,20 @@ if (!species.length) {
   role = { name: "小石人", kind: "石", mode: "walk", eye: 1.6, speed: 3.8, jump: 6, heatProof: true,
     intro: `豆星上还没有生命。你是一个耐烫的小石人，在 ${temp}°C 的岩壳上替大家看看今天发生了什么。` };
 } else {
-  const top = species[0];
+  // 2026-12-05：扮演“最新出现的那一类生物”，而不是数量最多的。出现新门类（藻→软体→鱼……）时角色跟着换；
+  // 同一类里挑数量最多的那个物种。顺序按 world.py 的演化次序。
+  const ORDER = ["微生物", "藻类", "软体", "鱼", "苔藓", "真菌", "植物", "虫", "小兽"];
+  const rank = k => ORDER.indexOf(k);
+  const top = species.reduce((a, b) => rank(b.kind) > rank(a.kind) || (b.kind === a.kind && b.pop > a.pop) ? b : a);
+  const most = species[0].name === top.name;
   const sea = SEA.has(top.kind);
   const tiny = top.kind === "微生物" || top.kind === "藻类";
   role = { name: top.name, kind: top.kind, mode: sea ? "swim" : "walk",
     eye: tiny ? 0.25 : top.kind === "虫" ? 0.35 : top.kind === "小兽" ? 0.7 : top.kind === "植物" ? 2.4 : sea ? 0.6 : 0.5,
     speed: tiny ? 1.9 : top.kind === "鱼" ? 6 : top.kind === "小兽" ? 5.4 : top.kind === "植物" ? 0.72 : 3,   // 2026-12-02 整体调快约两成
     jump: top.kind === "小兽" ? 8 : top.kind === "虫" ? 4 : 0, heatProof: false,
-    intro: sea ? `你是 ${top.name}（${top.kind}），全星球数量最多的物种，约 ${top.pop}。从水里出发，想上岸、想飞都可以。`
-               : `你是 ${top.name}（${top.kind}），全星球数量最多的物种，约 ${top.pop}。在陆地上走走，看看今天的事。` };
+    intro: `你是 ${top.name}（${top.kind}），豆星上最新出现的一类生物，${most ? "也是数量最多的，" : "眼下"}约 ${top.pop}${top.kind === "软体" ? " 只" : ""}。`
+         + (sea ? "从水里出发，想上岸、想飞都可以。" : "在陆地上走走，看看今天的事。") };
   if (top.kind === "植物") role.intro += "（植物走得很慢，这很正常）";
 }
 document.getElementById("st").textContent = `${d.world || "豆星"} · ${label}`;
@@ -841,7 +846,15 @@ function makeAvatar() {
   else if (k === "藻类") {   // 和浅海里的藻一个样：一串首尾相连的绿色小方块（藻丝），头一颗淡黄带眼睛，游的时候整串像波浪一样扭
     const ch = []; for (let i = 0; i < 7; i++) ch.push(box(0.3, 0.3, 0.3, i === 0 ? 0xc8dc72 : i % 2 ? 0x2f9e5a : 0x46c47a, 0, 0.3, -0.45 + i * 0.31));
     eyes(0.36, -0.61, 0.07, 0.07); g.userData.chain = ch; g.userData.chainS = s; }
-  else if (k === "鱼" || k === "软体") { box(0.4, 0.4, 0.9, 0xf0a040, 0, 0.45, 0); box(0.35, 0.45, 0.06, 0xd07a20, 0, 0.45, 0.5); eyes(0.55, -0.46, 0.14); }
+  else if (k === "软体") {   // 水母：半透明淡蓝的方块伞盖（两层，上小下大），伞下垂一圈触手，游的时候伞一缩一张、触手跟着飘
+    const jm = c => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: 0.85, emissive: 0x3c7fb0 });
+    const jbox = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w * s, h * s, d * s), jm(c)); m.position.set(x * s, y * s, z * s); g.add(m); return m; };
+    const bell = [jbox(0.7, 0.22, 0.7, 0x8fd0ff, 0, 0.62, 0), jbox(0.46, 0.18, 0.46, 0xb4e2ff, 0, 0.8, 0)];
+    eyes(0.62, -0.36, 0.12, 0.07);
+    const ten = []; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, x = Math.cos(a) * 0.25, z = Math.sin(a) * 0.25;
+      ten.push([0, 1, 2].map(j => jbox(0.06, 0.16, 0.06, j ? 0xd8f0ff : 0xa8dcff, x, 0.42 - j * 0.16, z))); }
+    g.userData.jelly = { bell, ten, s }; }
+  else if (k === "鱼") { box(0.4, 0.4, 0.9, 0xf0a040, 0, 0.45, 0); box(0.35, 0.45, 0.06, 0xd07a20, 0, 0.45, 0.5); eyes(0.55, -0.46, 0.14); }
   else if (k === "虫") { for (let i = 0; i < 4; i++) box(0.32, 0.28, 0.3, i % 2 ? 0x6fa84a : 0x86c25a, 0, 0.18, i * 0.28 - 0.3); eyes(0.25, -0.46, 0.08); }
   else if (k === "植物") { box(0.12, 0.9, 0.12, 0x3f7d3a, 0, 0.45, 0); box(0.5, 0.08, 0.25, 0x5fbf4a, -0.2, 0.7, 0); box(0.5, 0.08, 0.25, 0x5fbf4a, 0.2, 0.55, 0);
     box(0.35, 0.3, 0.35, 0xff8fb0, 0, 0.98, 0); eyes(1.0, -0.18, 0.08); }
@@ -888,6 +901,10 @@ function poseAvatar(dt, moving, swimming) {
   avatar.userData.legs.forEach((l, i) => l.rotation.x = moving ? Math.sin(tAll * 12 + i * Math.PI) * 0.6 : 0);
   if (avatar.userData.chain) { const cs = avatar.userData.chainS; avatar.userData.chain.forEach((b, i) => { if (!i) return;
       b.position.x = Math.sin(tAll * (moving ? 7 : 2.5) - i * 0.8) * 0.045 * i * cs; b.rotation.y = Math.cos(tAll * (moving ? 7 : 2.5) - i * 0.8) * 0.35; }); }
+  if (avatar.userData.jelly) { const J = avatar.userData.jelly, w = tAll * (moving ? 5 : 2), pulse = Math.sin(w);
+    J.bell[0].scale.set(1 + 0.12 * pulse, 1 - 0.18 * pulse, 1 + 0.12 * pulse); J.bell[1].scale.set(1 + 0.08 * pulse, 1 - 0.12 * pulse, 1 + 0.08 * pulse);
+    J.ten.forEach((t, i) => t.forEach((b, j) => { b.position.x = (Math.cos(i / 6 * Math.PI * 2) * 0.25 + Math.sin(w - 1 - j * 0.9 + i) * 0.03 * (j + 1)) * J.s;
+      b.position.z = (Math.sin(i / 6 * Math.PI * 2) * 0.25 + (moving ? 0.06 * j * (j + 1) / 2 : 0)) * J.s; })); }
   if (avatar.userData.flag) { const fs = avatar.userData.flagS; avatar.userData.flag.forEach((f, i) => { const amp = 0.05 * (i + 1) * fs;
       f.position.x = Math.sin(tAll * (moving ? 18 : 6) - i * 1.2) * amp; f.position.y = (0.32 + Math.cos(tAll * (moving ? 12 : 4) - i) * 0.015 * (i + 1)) * fs; }); }
 }
