@@ -351,6 +351,10 @@ if (seaLevel) {
   // 从水下往上看：亮青色、透光的水面，不受光照影响，不会发灰
   const under = new THREE.Mesh(new THREE.PlaneGeometry(N * 4, N * 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(algae ? 0x8fe8c8 : 0x9fe0ff).lerp(new THREE.Color(0xe0977a), rust), transparent: true, opacity: 0.55, side: THREE.BackSide, fog: false }));
   under.geometry = water.geometry; under.rotation.x = -Math.PI / 2; under.position.copy(water.position); scene.add(under);
+  // 水面最后画：three.js 按物体中心远近给半透明物体排序，水面是一大块平面，中心在岛中间。
+  // 水母比这个中心离镜头近时会排在水面后面画，被水面先写进去的深度挡掉，看起来就消失了。
+  // renderOrder 调大，水面就总在水下的半透明东西（水母、你玩的水母）之后画，水母透过水面看得见。
+  water.renderOrder = 2; under.renderOrder = 2;
   waterSurf = water;
 }
 // 方块云：慢慢飘，下雨时更多更灰；几何体共用一块单位立方体，大小用 scale 表示（不再每朵一份 BoxGeometry）
