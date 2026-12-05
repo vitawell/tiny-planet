@@ -51,7 +51,7 @@ class TestStochasticRounding(TinyPlanetTestBase):
 
     def test_small_pop_grows_without_truncation_bias(self):
         # int() 时代 pop=1 永远卡住（每天增量的小数部分都被抹掉）；现在随机取整应能增长
-        s = make_state(SEA, [sp("乙", "小兽", 1)])   # 增量 ~0.04·(0.7+0.3)·1 ≈ 0.04/天
+        s = make_state(SEA, [sp("乙", "植物", 1)])   # v3 起小兽是捕食者，没猎物会饿，这里换同增长率的植物；增量 ~0.04·(0.7+0.3)·1 ≈ 0.04/天
         self.run_days(s, 400)
         self.assertGreater(s["species"][0]["pop"], 1,
                            "pop=1 的小种群 400 天后应能靠随机取整长起来（无向下取整偏差）")
@@ -60,7 +60,7 @@ class TestStochasticRounding(TinyPlanetTestBase):
         # 统计层面：多 seed 下小种群中位数应增长，且没有系统性向下偏差（旧版 400 天后仍是 1）
         fins = []
         for seed in range(10):
-            s = make_state(SEA, [sp("丙", "小兽", 1)])
+            s = make_state(SEA, [sp("丙", "植物", 1)])
             self.run_days(s, 200, seed=seed)
             fins.append(s["species"][0]["pop"])
         fins.sort()
@@ -172,3 +172,30 @@ class TestSharedCarryingCapacity(TinyPlanetTestBase):
         species = [sp("solo", "微生物", 3000)]     # cap 4000，增量 ~600-750 → ≤ 4000
         world.freeze_thaw_boost(e, species, random.Random(3))
         self.assertLessEqual(species[0]["pop"], int(world.kind_cap(e, "微生物")))
+
+
+class TestPredation(unittest.TestCase):
+    """v3 捕食：猎物有保留率下限和避难所，捕食者吃到东西会变多、吃不到会饿瘦。"""
+    def _s(self, species):
+        return make_state(SEA, species)
+
+    def test_prey_never_drops_below_retain_or_refuge(self):
+        prey = sp("菌", "微生物", 5000); hunter = sp("刺", "软体", 2000); hunter["diet"] = ["微生物"]
+        s = self._s([prey, hunter]); e = s["env"]
+        world.predation_step(s, e, random.Random(0))
+        self.assertGreaterEqual(prey["pop"], int(5000 * world.PREY_RETAIN))
+        self.assertGreaterEqual(prey["pop"], int(world.REFUGE * world.kind_cap(e, "微生物")) - 1)
+
+    def test_hunter_grows_when_fed_and_starves_without_prey(self):
+        h1 = sp("刺", "软体", 100); h1["diet"] = ["微生物"]
+        s = self._s([sp("菌", "微生物", 6000), h1])
+        world.predation_step(s, s["env"], random.Random(1))
+        self.assertGreater(h1["pop"], 100)
+        h2 = sp("刺2", "软体", 100); h2["diet"] = ["微生物"]
+        s = self._s([h2])
+        world.predation_step(s, s["env"], random.Random(1))
+        self.assertLess(h2["pop"], 100)
+
+    def test_filter_feeding_jelly_is_not_a_hunter(self):
+        self.assertEqual(world.diet_of(sp("水", "软体", 10)), [])
+        self.assertIn("软体", world.diet_of(sp("鱼", "鱼", 10)))

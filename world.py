@@ -14,7 +14,18 @@ IRON_PER_O2 = 60     # 每 1% 氧气能锈掉多少铁
 
 # 演化规则版本：2 = 随机取整的整数种群 + 同 kind 共用承载量 + 结构化事件 + 天气取最终环境值。
 # 标记只对“下一次推演”生效：存档里已有的历史（log/backlog）不回溯重算，旧 state 直接接着演。
-RULES_VERSION = 2
+# 3 = 加入捕食（2026-12-05）：带刺细胞的水母吃菌，以后鱼吃水母和菌、小兽吃虫。捕食只用独立随机数，
+#     捕食者出现之前世界和 v2 逐位一致。
+RULES_VERSION = 3
+
+# ---------- 捕食 ----------
+# 食谱：某些 kind 天生是捕食者；软体里只有分化出刺细胞的那一支（物种上带 "diet"）才吃别人。
+DIET_BY_KIND = {"鱼": ["软体", "微生物"], "小兽": ["虫", "植物"]}
+HUNT_RATE = 4.0      # 每只捕食者每天最多吃掉的猎物数（吃饱为止）
+HUNT_EFF = 0.12      # 吃下去的猎物有多少转成捕食者的新个体（生态学上约 10% 能量传递）
+PREY_RETAIN = 0.85   # 一天里被吃掉后猎物至少留下的比例，不会一夜被吃光
+STARVE = 0.94        # 猎物太少（吃不到四分之一饭量）时捕食者当天的保留比例
+REFUGE = 0.3         # 每类猎物总量低于自身承载量的这个比例时就抓不到了（躲在热泉缝、泥里、叶背后）
 
 # 事件重要性（rank）：3 里程碑，2 物种诞生/灭绝等大事，1 日常。结构化事件 = (icon, who, what, rank, kind)，
 # 前三个位置与旧的 (icon, who, text) 元组完全兼容，所以日报事件契约 icon/who/what/day/tag 不变。
@@ -182,6 +193,36 @@ def freeze_thaw_boost(e, species, rng):
     return top, p0
 
 
+def diet_of(sp):
+    return sp.get("diet") or DIET_BY_KIND.get(sp["kind"], [])
+
+
+def predation_step(s, e, rng):
+    """捕食：每个捕食者物种按饭量吃掉猎物（按各猎物物种数量比例分摊），吃到的一小部分变成新个体；
+    猎物太少就饿瘦。猎物单日保留率下限 PREY_RETAIN。rng 用独立随机数，不碰主推演序列。返回 [(捕食者, 吃掉数)]。"""
+    out = []
+    hunters = [x for x in s["species"] if x["pop"] > 0 and diet_of(x)]
+    for h in sorted(hunters, key=lambda x: x["name"]):
+        prey = [x for x in s["species"] if x["pop"] > 0 and x["kind"] in diet_of(h) and x is not h]
+        P = sum(x["pop"] for x in prey)
+        want = h["pop"] * HUNT_RATE
+        tot = {}
+        for x in prey: tot[x["kind"]] = tot.get(x["kind"], 0) + x["pop"]
+        free = {k: max(0.0, v - REFUGE * kind_cap(e, k)) / v for k, v in tot.items()}   # 每类里抓得到的比例
+        can = sum(x["pop"] * min(1 - PREY_RETAIN, free[x["kind"]]) for x in prey)
+        eat = min(want, can)
+        got = 0
+        for x in prey:
+            share = x["pop"] * min(1 - PREY_RETAIN, free[x["kind"]])
+            k = min(math.floor(share), stoch_round(eat * share / can, rng)) if can > 0 else 0
+            k = max(0, k); x["pop"] -= k; got += k
+        h["pop"] += stoch_round(got * HUNT_EFF, rng)
+        if got < want * 0.25:
+            h["pop"] = stoch_round(h["pop"] * STARVE, rng)
+        out.append((h, got))
+    return out
+
+
 def milestone(s, key, ev, icon, who, text):
     if key in s["milestones"]:
         return False
@@ -300,6 +341,16 @@ def simulate(s, rng):
                    "几个细胞决定抱在一起过日子，第一种多细胞生物诞生。",
                    "又一堆细胞抱在一起过日子，多细胞的身体重新出现在海里。")
         s["era"] = max(s["era"], 6)
+    # 刺胞水母：软体出现几天后、氧气到 20%，一支长出刺细胞，变成第一个捕食者（独立随机数，不碰主序列）
+    soft = [x for x in s["species"] if x["kind"] == "软体" and x["pop"] > 0]
+    if soft and e["oxygen"] >= 20 and not any(x.get("diet") for x in soft) \
+            and d - min(x["born"] for x in soft) >= 5 and random.Random(s["seed"] + d * 67).random() < 0.05:
+        par = max(soft, key=lambda x: x["pop"])
+        sp = add_species(s, random.Random(s["seed"] + d * 71), "软体", max(3, par["pop"] // 5), par["name"])
+        par["pop"] = max(1, par["pop"] - sp["pop"] // 2)
+        sp["diet"] = ["微生物"]
+        if not milestone(s, "sting", ev, "🪼", sp["name"], f"从{par['name']}里分出一支，触手上长出会蜇人的刺细胞，能抓住路过的菌。豆星第一个捕食者诞生了。"):
+            ev.append(event("🪼", sp["name"], "又一支水母长出了刺细胞，海里重新有了捕食者。", RANK_EVENT, "birth"))
     if e["oxygen"] >= 25 and has(s, "藻类") and not has(s, "苔藓") and rng.random() < 0.04:
         sp = spawn(s, rng, "苔藓", 10, "藻类", "land", ev, "🌿",
                    "爬上了潮湿的岸边石头，陆地第一次变绿。",
@@ -332,6 +383,19 @@ def simulate(s, rng):
     for sp in pop_step(e, s["species"], bool(e.get("ice")), rng):
         s["extinct"] += 1
         ev.append(event("🪦", sp["name"], "最后一个个体也没了，这个物种灭绝了。", RANK_EVENT, "extinct"))
+    # ---------- 捕食（v3）：独立随机数 ----------
+    pr = random.Random(s["seed"] + d * 61)
+    alive0 = {id(x) for x in s["species"] if x["pop"] > 0}
+    meals = predation_step(s, e, pr)
+    if meals and not s.get("first_meal"):
+        h, got = max(meals, key=lambda m: m[1])
+        if got > 0:
+            s["first_meal"] = d
+            ev.append(event("🎯", h["name"], f"第一次捕食：抓住路过的{'、'.join(diet_of(h))}吃下肚，一天吃掉约 {got} 个。从今天起，豆星有了食物链。", RANK_EVENT, "first"))
+    for sp in s["species"]:
+        if sp["pop"] <= 0 and id(sp) in alive0:
+            s["extinct"] += 1
+            ev.append(event("🪦", sp["name"], "没东西可吃，最后一个也饿死了，这个物种灭绝了。" if diet_of(sp) else "被吃光了，这个物种灭绝了。", RANK_EVENT, "extinct"))
     photo = sum(x["pop"] for x in s["species"] if x["kind"] in ("藻类", "苔藓", "植物") and x["pop"] > 0)
     o2 = photo / 20000
     # ---------- 海洋生锈：氧气先被海里的溶解铁吃掉 ----------
@@ -380,6 +444,7 @@ def simulate(s, rng):
         # 子代继承母体性状，并发生小幅变异；自然选择由环境适配度体现
         pt = par.get("traits", {})
         sp["traits"] = {k: clamp(v + rng.gauss(0, 0.12), 0, 1) for k, v in pt.items()}
+        if par.get("diet"): sp["diet"] = list(par["diet"])     # 捕食习性跟着谱系走
         ev.append((KINDS[sp["kind"]][0], sp["name"], f"从{par['name']}里分化出来，成了一个新物种。"))
 
     # 日常生物事件
@@ -387,6 +452,7 @@ def simulate(s, rng):
         "微生物": ["在热泉边挤成一团团，数量约 {p}。", "又分裂了好几轮，现在约 {p} 个。"],
         "藻类": ["把浅海染成淡绿色，数量约 {p}。", "冒出一串串小氧气泡。"],
         "软体": ["一张一合地在海里漂，约 {p} 只。", "被浪冲到岸边，又慢慢游回去。"],
+        "刺胞": ["拖着长长的触手慢慢漂，碰到菌就卷起来吃掉，约 {p} 只。", "吃得伞盖鼓鼓的，在水里一缩一张，约 {p} 只。"],
         "鱼": ["成群游过浅滩，约 {p} 条。"],
         "苔藓": ["在岸边石缝里又铺开一小片。"],
         "真菌": ["一夜之间冒出几个小白点。"],
@@ -397,7 +463,7 @@ def simulate(s, rng):
     living = [x for x in s["species"] if x["pop"] > 0]
     rng.shuffle(living)
     for sp in living[:2]:
-        ev.append((KINDS[sp["kind"]][0], sp["name"], rng.choice(daily[sp["kind"]]).format(p=sp["pop"])))
+        ev.append((KINDS[sp["kind"]][0], sp["name"], rng.choice(daily["刺胞" if sp["kind"] == "软体" and sp.get("diet") else sp["kind"]]).format(p=sp["pop"])))
 
     if len(ev) < 3:
         ev.append(("🌙", "小月亮", ["新月", "蛾眉月", "上弦月", "盈凸月", "满月", "亏凸月", "下弦月", "残月"][e["moon"]] + "，静静看着下面。"))
@@ -821,7 +887,7 @@ def main():
         "stats": stats_of(s), "trend": trend,
         # 全部现存物种（按数量降序）。之前 [:8] 截断让高营养级（鱼/植物/小兽）被微生物挤出列表，
         # play.html 把这份列表当成“全部现存物种”，导致活着的物种在前端不可见。
-        "species": [{"name": x["name"], "kind": x["kind"], "pop": x["pop"]} for x in sorted(alive, key=lambda x: -x["pop"])],
+        "species": [dict({"name": x["name"], "kind": x["kind"], "pop": x["pop"]}, **({"hunter": True} if diet_of(x) else {})) for x in sorted(alive, key=lambda x: -x["pop"])],
         "events": events,
     }
     s["log"] = (s["log"] + [{"day": s["day"], "label": label, "events": events}])[-30:]

@@ -178,6 +178,7 @@ const seaMini = "#" + new THREE.Color(0x2f86e0).lerp(new THREE.Color(0xa84e30), 
 const moonPhase = ((d.moon ?? d.day ?? 0) % 8 + 8) % 8;
 const icy = hasWeather ? d.weather === "冰" : hasIcon("❄️");
 const kindsAlive = new Set(species.map(s => s.kind));
+if (species.some(s => s.hunter && s.kind === "软体")) kindsAlive.add("刺胞");   // 长出刺细胞、会吃菌的那支水母
 
 // ---------- 角色：跟着当天的世界走 ----------
 const SEA = new Set(["微生物", "藻类", "软体", "鱼"]);
@@ -190,16 +191,18 @@ if (!species.length) {
   // 同一类里挑数量最多的那个物种。顺序按 world.py 的演化次序。
   const ORDER = ["微生物", "藻类", "软体", "鱼", "苔藓", "真菌", "植物", "虫", "小兽"];
   const rank = k => ORDER.indexOf(k);
-  const top = species.reduce((a, b) => rank(b.kind) > rank(a.kind) || (b.kind === a.kind && b.pop > a.pop) ? b : a);
+  // 同一类里，会捕食的那支（新演化出来的）优先，其次数量多的
+  const better = (b, a) => rank(b.kind) > rank(a.kind) || (b.kind === a.kind && (!!b.hunter > !!a.hunter || (!!b.hunter === !!a.hunter && b.pop > a.pop)));
+  const top = species.reduce((a, b) => better(b, a) ? b : a);
   const most = species[0].name === top.name;
   const sea = SEA.has(top.kind);
   const tiny = top.kind === "微生物" || top.kind === "藻类";
-  role = { name: top.name, kind: top.kind, mode: sea ? "swim" : "walk",
+  role = { name: top.name, kind: top.kind, hunter: !!top.hunter, mode: sea ? "swim" : "walk",
     eye: tiny ? 0.25 : top.kind === "虫" ? 0.35 : top.kind === "小兽" ? 0.7 : top.kind === "植物" ? 2.4 : sea ? 0.6 : 0.5,
     speed: tiny ? 1.9 : top.kind === "鱼" ? 6 : top.kind === "小兽" ? 5.4 : top.kind === "植物" ? 0.72 : 3,   // 2026-12-02 整体调快约两成
     jump: top.kind === "小兽" ? 8 : top.kind === "虫" ? 4 : 0, heatProof: false,
     intro: `你是 ${top.name}（${top.kind}），豆星上最新出现的一类生物，${most ? "也是数量最多的，" : "眼下"}约 ${top.pop}${top.kind === "软体" ? " 只" : ""}。`
-         + (sea ? "从水里出发，想上岸、想飞都可以。" : "在陆地上走走，看看今天的事。") };
+         + (top.hunter ? "你会捕食：靠近别的小生物就能把它吃掉。" : "") + (sea ? "从水里出发，想上岸、想飞都可以。" : "在陆地上走走，看看今天的事。") };
   if (top.kind === "植物") role.intro += "（植物走得很慢，这很正常）";
 }
 document.getElementById("st").textContent = `${d.world || "豆星"} · ${label}`;
@@ -511,7 +514,7 @@ const matMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THRE
 matMesh.count = 0; matMesh.frustumCulled = false; scene.add(matMesh);
 const matDim = new THREE.Color(0x4a6a48), matLit = new THREE.Color(0xc8ffb0), matC = new THREE.Color();
 // 生物：按当天活着的物种 kind 生成，emoji 小精灵。aqua=水里，land=地上，air=天上（落到食物边吃）
-const CRIT = { "软体": { icon: "🪼", hab: "aqua", sp: 0.8, sz: 0.7, n: 10 }, "鱼": { icon: "🐟", hab: "aqua", sp: 2.6, sz: 0.8, n: 14 },
+const CRIT = { "软体": { icon: "🪼", hab: "aqua", sp: 0.8, sz: 0.7, n: 10 }, "刺胞": { icon: "🪼", hab: "aqua", sp: 1.1, sz: 0.75, n: 8, tint: 0xff8ad8, hunt: true }, "鱼": { icon: "🐟", hab: "aqua", sp: 2.6, sz: 0.8, n: 14 },
   "虫": { icon: "🐛", hab: "land", sp: 0.9, sz: 0.55, n: 12 }, "小兽": { icon: "🐇", hab: "land", sp: 2.8, sz: 0.9, n: 8 }, "鸟": { icon: "🐦", hab: "air", sp: 4, sz: 0.8, n: 8 } };
 const critters = [];
 { const deep = (x, z) => seaLevel && SURF - 0.85 - H[x][z] >= 1, dry = (x, z) => !(seaLevel && H[x][z] <= seaLevel) && !lavaCells.has(x + "," + z);
@@ -519,10 +522,13 @@ const critters = [];
   for (const [kind, c] of Object.entries(CRIT)) { if (!kindsAlive.has(kind)) continue; const tex = emojiTex(c.icon);
     for (let i = 0, tries = 0; i < c.n * SC && tries < 3000; tries++) { const x = 2 + Math.floor(hash(k * 7 + tries, 91) * (N - 4)), z = 2 + Math.floor(hash(93, k * 5 + tries) * (N - 4));
       if (c.hab === "aqua" ? !deep(x, z) : !dry(x, z)) continue;
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex })); s.scale.set(c.sz, c.sz, 1); scene.add(s);
+      if (c.hunt && vents.length && !vents.some(([vx, vz]) => Math.hypot(vx - x, vz - z) < 9) && tries < 2500) continue;   // 刺胞水母守在菌多的热泉附近
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c.tint || 0xffffff })); s.scale.set(c.sz, c.sz, 1); scene.add(s);
       const y = c.hab === "aqua" ? H[x][z] + 0.4 + Math.random() * Math.max(0, SURF - 1 - H[x][z]) : H[x][z] + (c.hab === "air" ? 4 + Math.random() * 4 : c.sz / 2);
       critters.push({ kind, c, s, x: x + 0.5, y, z: z + 0.5, hx: x + 0.5, hz: z + 0.5, tx: x + 0.5, tz: z + 0.5, ty: y, wt: 0, tgt: null }); s.position.set(x + 0.5, y, z + 0.5); i++; k++; } } }
-let feedCd = 0;
+let feedCd = 0, hunterSaidT = 0, meals = 0, ateT = 0;
+const PLAYER_DIET = { "软体": ["微生物"], "鱼": ["软体", "刺胞", "微生物"], "小兽": ["虫"] };
+function ateSay() { if (ateT > 0) return; ateT = 3; say(`吃掉一只！今天吃了 ${meals} 只`); }
 function feed() {
   if (!started || feedCd > 0) return; feedCd = 0.6;
   const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)), y0 = py + Math.max(0.3, role.eye * 0.9);
@@ -537,7 +543,7 @@ function feed() {
           : who.size ? `🍞 撒了一把食物，${[...who].join("、")}正往这边凑` : "🍞 撒了一把食物。地上还没有会吃东西的生物");
 }
 function foodStep(dt) {
-  feedCd = Math.max(0, feedCd - dt);
+  feedCd = Math.max(0, feedCd - dt); hunterSaidT -= dt; ateT -= dt;
   const m4 = new THREE.Matrix4();
   for (let i = food.length - 1; i >= 0; i--) { const p = food[i]; p.age += dt;
     if (!p.rest) { const xx = Math.min(N - 1, Math.max(0, p.x)), zz = Math.min(N - 1, Math.max(0, p.z)), g = ground(xx, zz), ice = iceCells.has(Math.floor(xx) + "," + Math.floor(zz));
@@ -564,19 +570,32 @@ function foodStep(dt) {
     if (c.wt <= 0) { c.wt = 0.5 + Math.random() * 0.5; c.tgt = nearest(c.x, c.z, c.c.hab === "aqua", 30);
       if (!c.tgt && Math.hypot(c.tx - c.x, c.tz - c.z) < 0.5) { c.tx = c.hx + (Math.random() - 0.5) * 10; c.tz = c.hz + (Math.random() - 0.5) * 10; } }
     if (c.tgt && c.tgt.amt <= 0) c.tgt = null;
+    // 捕食：刺胞水母没在吃撒下的食物时，去追附近的菌；碰到就卷走，歇几秒再追下一只
+    if (c.c.hunt) { c.cool = (c.cool || 0) - dt;
+      if (c.prey && c.prey.eaten > 0) c.prey = null;
+      if (!c.tgt && !c.prey && c.cool <= 0 && colState.length) { let bd = 12; for (const m of colState) { if (m.eaten > 0 || m.cx == null) continue; const dd = Math.hypot(m.cx - c.x, m.cz - c.z); if (dd < bd) { bd = dd; c.prey = m; } } }
+      if (c.prey && Math.hypot(c.prey.cx - c.x, c.prey.cz - c.z) < 0.45 && Math.abs(c.prey.cy - c.y) < 0.6) {
+        c.prey.eaten = 5; c.prey = null; c.cool = 4 + Math.random() * 4;
+        if (Math.hypot(c.x - px, c.z - pz) < 8 && !(hunterSaidT > 0)) { say("🪼 刺胞水母用触手卷走了一只菌"); hunterSaidT = 20; } } }
     let tx = c.tx, tz = c.tz, ty;
+    if (c.prey) { tx = c.prey.cx; tz = c.prey.cz; }
     if (c.tgt) { const a = c.s.id * 1.7 + tAll; tx = c.tgt.x + Math.cos(a) * 0.35; tz = c.tgt.z + Math.sin(a) * 0.35; }
     tx = Math.min(N - 1, Math.max(1, tx)); tz = Math.min(N - 1, Math.max(1, tz));
-    const dx = tx - c.x, dz = tz - c.z, dl = Math.hypot(dx, dz), v = c.c.sp * (c.tgt ? 1.4 : 0.5) * dt;
+    const dx = tx - c.x, dz = tz - c.z, dl = Math.hypot(dx, dz), v = c.c.sp * (c.tgt || c.prey ? 1.4 : 0.5) * dt;
     if (dl > 0.05) { const nx = c.x + dx / dl * Math.min(v, dl), nz = c.z + dz / dl * Math.min(v, dl), wet = isWater(nx, nz);
       if (c.c.hab === "air" || (c.c.hab === "aqua") === !!wet) { c.x = nx; c.z = nz; } else { c.tx = c.hx; c.tz = c.hz; c.tgt = null; } }
     const g = ground(c.x, c.z);
-    if (c.c.hab === "aqua") ty = c.tgt ? Math.max(g + 0.3, c.tgt.y) : Math.min(SURF - 0.6, Math.max(g + 0.4, c.ty));
+    if (c.c.hab === "aqua") ty = c.tgt ? Math.max(g + 0.3, c.tgt.y) : c.prey ? c.prey.cy : Math.min(SURF - 0.6, Math.max(g + 0.4, c.ty));
     else if (c.c.hab === "air") ty = c.tgt && dl < 2 ? g + c.c.sz / 2 : Math.max(g + 4, (seaLevel ? SURF : 0) + 4);
     else ty = g + c.c.sz / 2 + (c.kind === "小兽" && dl > 0.3 ? Math.abs(Math.sin(tAll * 8 + c.s.id)) * 0.3 : 0);
     c.y += (ty - c.y) * Math.min(1, dt * 3);
     c.s.position.set(c.x, c.y + (c.c.hab === "aqua" ? Math.sin(tAll * 2 + c.s.id) * 0.05 : 0), c.z);
     if (c.tgt && Math.hypot(c.tgt.x - c.x, c.tgt.z - c.z) < 0.7 && Math.abs(c.tgt.y - c.y) < 1.2) c.tgt.amt -= dt * 0.05; }
+  // 你自己是捕食者时：贴近猎物就吃掉它（只在本机画面里，不写存档）
+  if (role.hunter) { const prey = PLAYER_DIET[role.kind] || [], R = 0.5 + role.eye * 0.6;
+    if (prey.includes("微生物")) for (const m of colState) if (!(m.eaten > 0) && m.cx != null && Math.hypot(m.cx - px, m.cz - pz) < R && Math.abs(m.cy - py - role.eye * 0.5) < R + 0.3) { m.eaten = 5; meals++; ateSay(); }
+    for (const c of critters) if (c.s.visible && prey.includes(c.kind) && Math.hypot(c.x - px, c.z - pz) < R + 0.3 && Math.abs(c.y - py - role.eye * 0.5) < R + 0.5) {
+      c.s.visible = false; meals++; ateSay(); setTimeout(() => { c.x = c.hx; c.z = c.hz; c.s.visible = true; }, 8000); } }
 }
 addEventListener("keydown", e => { if (e.code === "KeyE") feed(); });
 document.getElementById("feed").onclick = () => { if (!("ontouchstart" in window)) feed(); };
@@ -847,12 +866,13 @@ function makeAvatar() {
     const ch = []; for (let i = 0; i < 7; i++) ch.push(box(0.3, 0.3, 0.3, i === 0 ? 0xc8dc72 : i % 2 ? 0x2f9e5a : 0x46c47a, 0, 0.3, -0.45 + i * 0.31));
     eyes(0.36, -0.61, 0.07, 0.07); g.userData.chain = ch; g.userData.chainS = s; }
   else if (k === "软体") {   // 水母：半透明淡蓝的方块伞盖（两层，上小下大），伞下垂一圈触手，游的时候伞一缩一张、触手跟着飘
-    const jm = c => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: 0.85, emissive: 0x3c7fb0 });
+    const hc = role.hunter;   // 刺胞水母：粉紫色，触手更长，末端一节是亮红的刺细胞
+    const jm = c => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: 0.85, emissive: hc ? 0x9a2a7a : 0x3c7fb0 });
     const jbox = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w * s, h * s, d * s), jm(c)); m.position.set(x * s, y * s, z * s); g.add(m); return m; };
-    const bell = [jbox(0.7, 0.22, 0.7, 0x8fd0ff, 0, 0.62, 0), jbox(0.46, 0.18, 0.46, 0xb4e2ff, 0, 0.8, 0)];
+    const bell = [jbox(0.7, 0.22, 0.7, hc ? 0xe08ad0 : 0x8fd0ff, 0, 0.62, 0), jbox(0.46, 0.18, 0.46, hc ? 0xf2b4e4 : 0xb4e2ff, 0, 0.8, 0)];
     eyes(0.62, -0.36, 0.12, 0.07);
     const ten = []; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, x = Math.cos(a) * 0.25, z = Math.sin(a) * 0.25;
-      ten.push([0, 1, 2].map(j => jbox(0.06, 0.16, 0.06, j ? 0xd8f0ff : 0xa8dcff, x, 0.42 - j * 0.16, z))); }
+      const nseg = hc ? 4 : 3; ten.push([...Array(nseg).keys()].map(j => jbox(0.06, 0.16, 0.06, hc ? (j === nseg - 1 ? 0xff4a6a : 0xf4c8ec) : j ? 0xd8f0ff : 0xa8dcff, x, 0.42 - j * 0.16, z))); }
     g.userData.jelly = { bell, ten, s }; }
   else if (k === "鱼") { box(0.4, 0.4, 0.9, 0xf0a040, 0, 0.45, 0); box(0.35, 0.45, 0.06, 0xd07a20, 0, 0.45, 0.5); eyes(0.55, -0.46, 0.14); }
   else if (k === "虫") { for (let i = 0; i < 4; i++) box(0.32, 0.28, 0.3, i % 2 ? 0x6fa84a : 0x86c25a, 0, 0.18, i * 0.28 - 0.3); eyes(0.25, -0.46, 0.08); }
@@ -1057,6 +1077,8 @@ function step(dt) {
       // 6 格内海底有食物时，朝食物方向的直跑会更长，整体慢慢偏过去（趋化），速度已比真实放大很多倍。
       if (c.cx == null) { const a0 = c.a; c.hx = c.x + Math.cos(a0) * c.r; c.hy = c.y + c.h * 0.5; c.hz = c.z + Math.sin(a0) * c.r;
         c.cx = c.hx; c.cy = c.hy; c.cz = c.hz; c.rt = Math.random(); c.dx = 0; c.dy = 0; c.dz = 0; c.tg = null; c.ft = Math.random() * 0.5; }
+      if (c.eaten > 0) { c.eaten -= dt; if (c.eaten <= 0) { c.cx = c.hx; c.cy = c.hy; c.cz = c.hz; c.full = 0.1; }   // 被吃掉：藏起来，几秒后热泉边又分裂出一只
+        m.makeScale(0, 0, 0); colony.setMatrixAt(i, m); colHalo.setMatrixAt(i, m); for (let k = 0; k < 3; k++) colFlag.setMatrixAt(i * 3 + k, m); return; }
       c.ft -= dt; if (c.ft <= 0) { c.ft = 1; c.tg = null; let bd = 6; for (const p of food) { if (!p.wet || !p.rest || p.amt <= 0) continue; const dd = Math.hypot(p.x - c.cx, p.z - c.cz); if (dd < bd) { bd = dd; c.tg = p; } } }
       c.rt -= dt;
       if (c.rt <= 0) { let rx = Math.random() * 2 - 1, ry = (Math.random() * 2 - 1) * 0.5, rz = Math.random() * 2 - 1; const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
