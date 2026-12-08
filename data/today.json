@@ -1,17 +1,17 @@
 {
  "world": "豆星",
- "day": 215,
- "day_from": 211,
- "day_to": 215,
- "day_label": "第 211–215 天",
- "issue": 63,
+ "day": 220,
+ "day_from": 216,
+ "day_to": 220,
+ "day_label": "第 216–220 天",
+ "issue": 64,
  "sim_days": 5,
  "more_tomorrow": false,
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "era": "多细胞纪",
- "season": "秋",
+ "season": "冬",
  "weather": "雨",
- "moon": 7,
+ "moon": 4,
  "rust": 0,
  "stromatolites": [
   {
@@ -19,14 +19,14 @@
    "layers": 3,
    "red": 3,
    "shape": "尖尖的锥子",
-   "fabric": "凝块",
-   "match": -0.05,
+   "fabric": "纹层",
+   "match": 0.34,
    "id": 0,
    "kind": "丝状",
    "cols": [
     "",
-    "",
-    "s",
+    "ss",
+    "ss",
     "sspp",
     "sppppppp",
     "brrrrppppppp",
@@ -45,23 +45,23 @@
    "red": 1,
    "shape": "疙疙瘩瘩的小丘",
    "fabric": "凝块",
-   "match": -0.07,
+   "match": 0.06,
    "id": 1,
    "kind": "球状",
    "cols": [
     "pppps",
-    "spppp",
+    "spppps",
     "sssppppp",
-    "prrrrrrs",
+    "prrrrrrss",
     "spprpprrppp",
-    "brrrpppppp",
+    "brrrpppppps",
     "brrrsspp",
     "brrsppspppp",
-    "sprrrpprpp",
+    "sprrrpprpps",
     "prrrrpppp",
     "sspppps",
-    "sppspp",
-    "ppppp"
+    "sppspps",
+    "pppppp"
    ]
   },
   {
@@ -70,12 +70,12 @@
    "red": 2,
    "shape": "疙疙瘩瘩的小丘",
    "fabric": "凝块",
-   "match": 0.08,
+   "match": 0.09,
    "id": 2,
    "kind": "丝状",
    "cols": [
-    "",
-    "sp",
+    "s",
+    "sps",
     "ssppsp",
     "sssspppppp",
     "prrsppppppppppp",
@@ -84,172 +84,171 @@
     "brrprrspppppppp",
     "pprrsppppppp",
     "ppppsppp",
-    "ssp",
+    "ssps",
     "",
     ""
    ]
   },
   {
-   "h": 7,
-   "layers": 1,
+   "h": 8,
+   "layers": 2,
    "red": 0,
-   "shape": "小穹顶",
-   "fabric": "纹层",
-   "match": 0.24,
+   "shape": "疙疙瘩瘩的小丘",
+   "fabric": "凝块",
+   "match": -0.19,
    "id": 3,
    "kind": "球状",
    "cols": [
     "",
     "",
     "pppp",
-    "pss",
-    "sspppp",
+    "pssss",
+    "sspppppp",
     "brspppp",
-    "bpppp",
-    "bspppp",
+    "bppppps",
+    "bsppppss",
     "spppp",
     "spp",
-    "spppp",
-    "ppp",
-    "s"
+    "sppppp",
+    "ppppp",
+    "ssp"
    ]
   }
  ],
- "rain": 3,
- "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=215",
+ "rain": 2,
+ "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=220",
  "stats": {
   "地表温度°C": 28,
   "海洋%": 70,
   "大气%": 100,
   "有机物": 100,
-  "氧气%": 17.98,
+  "氧气%": 19.27,
   "海水铁%": 0,
   "现存物种": 15,
   "灭绝物种": 0
  },
  "trend": {
-  "地表温度°C": "22→28",
-  "氧气%": "16.69→17.98"
+  "氧气%": "17.98→19.27"
  },
  "species": [
   {
    "name": "泡芽藻",
    "kind": "藻类",
-   "pop": 5225
-  },
-  {
-   "name": "蓝砂菌",
-   "kind": "微生物",
-   "pop": 759
+   "pop": 4776
   },
   {
    "name": "铃砂菌",
    "kind": "微生物",
-   "pop": 680
+   "pop": 692
+  },
+  {
+   "name": "蓝砂菌",
+   "kind": "微生物",
+   "pop": 661
   },
   {
    "name": "豆咕菌",
    "kind": "微生物",
-   "pop": 642
-  },
-  {
-   "name": "圆芽菌",
-   "kind": "微生物",
-   "pop": 632
-  },
-  {
-   "name": "苔噗菌",
-   "kind": "微生物",
-   "pop": 601
-  },
-  {
-   "name": "蓝软菌",
-   "kind": "微生物",
-   "pop": 586
-  },
-  {
-   "name": "圆绒菌",
-   "kind": "微生物",
-   "pop": 535
-  },
-  {
-   "name": "毛糖菌",
-   "kind": "微生物",
-   "pop": 532
+   "pop": 656
   },
   {
    "name": "雾圆菌",
    "kind": "微生物",
-   "pop": 531
+   "pop": 651
+  },
+  {
+   "name": "圆芽菌",
+   "kind": "微生物",
+   "pop": 638
+  },
+  {
+   "name": "毛糖菌",
+   "kind": "微生物",
+   "pop": 616
+  },
+  {
+   "name": "蓝软菌",
+   "kind": "微生物",
+   "pop": 536
+  },
+  {
+   "name": "苔噗菌",
+   "kind": "微生物",
+   "pop": 533
+  },
+  {
+   "name": "圆绒菌",
+   "kind": "微生物",
+   "pop": 502
   },
   {
    "name": "噗圆菌",
    "kind": "微生物",
-   "pop": 496
+   "pop": 487
   },
   {
    "name": "噗铃菌",
    "kind": "微生物",
-   "pop": 453
+   "pop": 434
   },
   {
    "name": "芽毛菌",
    "kind": "微生物",
-   "pop": 344
+   "pop": 434
   },
   {
    "name": "叮噗菌",
    "kind": "微生物",
-   "pop": 123
+   "pop": 129
   },
   {
    "name": "蓝芽水母",
    "kind": "软体",
-   "pop": 10
+   "pop": 15
   }
  ],
  "events": [
   {
-   "icon": "☄️",
-   "who": "陨石",
-   "what": "砸出一个新坑，溅起一圈火星。",
-   "day": 211,
-   "tag": "第211天"
-  },
-  {
-   "icon": "🌋",
-   "who": "咕噜火山",
-   "what": "打了个嗝，喷出一小股热气。（5 天里 2 次）",
-   "day": 212,
-   "tag": "第212天"
+   "icon": "🦠",
+   "who": "蓝砂菌",
+   "what": "在热泉边挤成一团团，数量约 718。",
+   "day": 216,
+   "tag": "第216天"
   },
   {
    "icon": "🦠",
-   "who": "苔噗菌",
-   "what": "又分裂了好几轮，现在约 621 个。",
-   "day": 212,
-   "tag": "第212天"
+   "who": "豆咕菌",
+   "what": "在热泉边挤成一团团，数量约 593。",
+   "day": 217,
+   "tag": "第217天"
   },
   {
-   "icon": "🦠",
-   "who": "圆芽菌",
-   "what": "在热泉边挤成一团团，数量约 738。（5 天里 2 次）",
-   "day": 213,
-   "tag": "第213天"
+   "icon": "🌙",
+   "who": "小月亮",
+   "what": "蛾眉月，静静看着下面。",
+   "day": 217,
+   "tag": "第217天"
   },
   {
    "icon": "🦠",
    "who": "雾圆菌",
-   "what": "在热泉边挤成一团团，数量约 562。",
-   "day": 213,
-   "tag": "第213天"
+   "what": "在热泉边挤成一团团，数量约 587。（5 天里 2 次）",
+   "day": 218,
+   "tag": "第218天"
   },
   {
    "icon": "🦠",
-   "who": "芽毛菌",
-   "what": "在热泉边挤成一团团，数量约 344。",
-   "day": 214,
-   "tag": "第214天"
+   "who": "苔噗菌",
+   "what": "在热泉边挤成一团团，数量约 570。（5 天里 2 次）",
+   "day": 218,
+   "tag": "第218天"
+  },
+  {
+   "icon": "🪸",
+   "who": "叠层石④",
+   "what": "球状菌席堆的这块又长高了一截，中间看着纹层模糊、一团一团的，外形像疙疙瘩瘩的小丘。",
+   "day": 218,
+   "tag": "第218天"
   }
  ]
 }
