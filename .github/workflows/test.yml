@@ -5,6 +5,8 @@ name: tests
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'data/**'   # 每日推演只改 data/，不跑测试；改代码才跑
   pull_request:
   workflow_dispatch:
 
