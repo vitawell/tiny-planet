@@ -1,18 +1,18 @@
 {
  "world": "豆星",
- "day": 220,
+ "day": 225,
  "seed": 20261007,
  "era": 6,
  "env": {
-  "temp": 28,
+  "temp": 22,
   "ocean": 70,
   "air": 100,
   "organics": 100,
-  "oxygen": 19.27,
+  "oxygen": 20.58,
   "volcano": 8,
-  "moon": 4,
+  "moon": 1,
   "ice": 0,
-  "rain": 2,
+  "rain": 0,
   "iron": 0,
   "rust": 0
  },
@@ -20,7 +20,7 @@
   {
    "name": "铃砂菌",
    "kind": "微生物",
-   "pop": 692,
+   "pop": 634,
    "born": 39,
    "parent": null,
    "traits": {
@@ -33,7 +33,7 @@
   {
    "name": "蓝砂菌",
    "kind": "微生物",
-   "pop": 661,
+   "pop": 573,
    "born": 54,
    "parent": "铃砂菌",
    "traits": {
@@ -46,7 +46,7 @@
   {
    "name": "圆绒菌",
    "kind": "微生物",
-   "pop": 502,
+   "pop": 516,
    "born": 61,
    "parent": "铃砂菌",
    "traits": {
@@ -59,7 +59,7 @@
   {
    "name": "噗圆菌",
    "kind": "微生物",
-   "pop": 487,
+   "pop": 478,
    "born": 64,
    "parent": "铃砂菌",
    "traits": {
@@ -72,7 +72,7 @@
   {
    "name": "毛糖菌",
    "kind": "微生物",
-   "pop": 616,
+   "pop": 623,
    "born": 67,
    "parent": "噗圆菌",
    "traits": {
@@ -85,7 +85,7 @@
   {
    "name": "雾圆菌",
    "kind": "微生物",
-   "pop": 651,
+   "pop": 533,
    "born": 91,
    "parent": "毛糖菌",
    "traits": {
@@ -98,7 +98,7 @@
   {
    "name": "泡芽藻",
    "kind": "藻类",
-   "pop": 4776,
+   "pop": 5507,
    "born": 103,
    "parent": "微生物",
    "traits": {
@@ -111,7 +111,7 @@
   {
    "name": "苔噗菌",
    "kind": "微生物",
-   "pop": 533,
+   "pop": 555,
    "born": 104,
    "parent": "铃砂菌",
    "traits": {
@@ -124,7 +124,7 @@
   {
    "name": "噗铃菌",
    "kind": "微生物",
-   "pop": 434,
+   "pop": 485,
    "born": 123,
    "parent": "蓝砂菌",
    "traits": {
@@ -137,7 +137,7 @@
   {
    "name": "豆咕菌",
    "kind": "微生物",
-   "pop": 656,
+   "pop": 715,
    "born": 124,
    "parent": "蓝砂菌",
    "traits": {
@@ -150,7 +150,7 @@
   {
    "name": "蓝软菌",
    "kind": "微生物",
-   "pop": 536,
+   "pop": 559,
    "born": 135,
    "parent": "铃砂菌",
    "traits": {
@@ -163,7 +163,7 @@
   {
    "name": "圆芽菌",
    "kind": "微生物",
-   "pop": 638,
+   "pop": 671,
    "born": 163,
    "parent": "蓝砂菌",
    "traits": {
@@ -176,7 +176,7 @@
   {
    "name": "芽毛菌",
    "kind": "微生物",
-   "pop": 434,
+   "pop": 502,
    "born": 172,
    "parent": "雾圆菌",
    "traits": {
@@ -189,7 +189,7 @@
   {
    "name": "叮噗菌",
    "kind": "微生物",
-   "pop": 129,
+   "pop": 131,
    "born": 198,
    "parent": "芽毛菌",
    "traits": {
@@ -202,7 +202,7 @@
   {
    "name": "蓝芽水母",
    "kind": "软体",
-   "pop": 15,
+   "pop": 21,
    "born": 205,
    "parent": "藻类",
    "traits": {
@@ -225,47 +225,6 @@
   "multi"
  ],
  "log": [
-  {
-   "day": 102,
-   "label": "第 100–102 天",
-   "events": [
-    {
-     "icon": "⚡",
-     "who": "闪电",
-     "what": "劈进浅海，水里多了一些奇怪的小分子。",
-     "day": 100,
-     "tag": "第100天"
-    },
-    {
-     "icon": "🦠",
-     "who": "毛糖菌",
-     "what": "在热泉边挤成一团团，数量约 6143。（3 天里 2 次）",
-     "day": 101,
-     "tag": "第101天"
-    },
-    {
-     "icon": "🌧️",
-     "who": "雨",
-     "what": "中雨下了一整天，海洋覆盖到 70%。（3 天里 3 次）",
-     "day": 102,
-     "tag": "第102天"
-    },
-    {
-     "icon": "🦠",
-     "who": "蓝砂菌",
-     "what": "在热泉边挤成一团团，数量约 7773。（3 天里 3 次）",
-     "day": 102,
-     "tag": "第102天"
-    },
-    {
-     "icon": "🦠",
-     "who": "圆绒菌",
-     "what": "在热泉边挤成一团团，数量约 6791。",
-     "day": 102,
-     "tag": "第102天"
-    }
-   ]
-  },
   {
    "day": 103,
    "label": "第 103 天",
@@ -1555,10 +1514,58 @@
      "tag": "第218天"
     }
    ]
+  },
+  {
+   "day": 225,
+   "label": "第 221–225 天",
+   "events": [
+    {
+     "icon": "🪼",
+     "who": "蓝芽水母",
+     "what": "一张一合地在海里漂，约 16 只。（5 天里 2 次）",
+     "day": 222,
+     "tag": "第222天"
+    },
+    {
+     "icon": "⚡",
+     "who": "闪电",
+     "what": "劈进浅海，水里多了一些奇怪的小分子。",
+     "day": 222,
+     "tag": "第222天"
+    },
+    {
+     "icon": "🦠",
+     "who": "豆咕菌",
+     "what": "又分裂了好几轮，现在约 642 个。",
+     "day": 222,
+     "tag": "第222天"
+    },
+    {
+     "icon": "🌋",
+     "who": "咕噜火山",
+     "what": "打了个嗝，喷出一小股热气。（5 天里 2 次）",
+     "day": 223,
+     "tag": "第223天"
+    },
+    {
+     "icon": "🦠",
+     "who": "叮噗菌",
+     "what": "又分裂了好几轮，现在约 126 个。",
+     "day": 223,
+     "tag": "第223天"
+    },
+    {
+     "icon": "🦠",
+     "who": "圆绒菌",
+     "what": "又分裂了好几轮，现在约 551 个。",
+     "day": 223,
+     "tag": "第223天"
+    }
+   ]
   }
  ],
- "last_date": "2026-12-08",
- "issue": 64,
+ "last_date": "2026-12-09",
+ "issue": 65,
  "backlog": [],
  "backlog_part": 0,
  "proto_cells": 1,
@@ -1573,8 +1580,8 @@
    "cols": [
     "",
     "ss",
-    "ss",
-    "sspp",
+    "ssss",
+    "sspps",
     "sppppppp",
     "brrrrppppppp",
     "brrrprsrpppppppp",
@@ -1587,7 +1594,7 @@
    ],
    "mat": [
     0,
-    0,
+    1,
     1,
     1,
     1,
@@ -1613,13 +1620,13 @@
     "prrrrrrss",
     "spprpprrppp",
     "brrrpppppps",
-    "brrrsspp",
-    "brrsppspppp",
-    "sprrrpprpps",
+    "brrrsspps",
+    "brrsppspppps",
+    "sprrrpprppss",
     "prrrrpppp",
     "sspppps",
-    "sppspps",
-    "pppppp"
+    "sppsppss",
+    "ppppppps"
    ],
    "mat": [
     1,
@@ -1628,7 +1635,7 @@
     1,
     1,
     1,
-    1,
+    0,
     1,
     1,
     1,
@@ -1644,7 +1651,7 @@
    "kind": "丝状",
    "cols": [
     "s",
-    "sps",
+    "spss",
     "ssppsp",
     "sssspppppp",
     "prrsppppppppppp",
@@ -1654,7 +1661,7 @@
     "pprrsppppppp",
     "ppppsppp",
     "ssps",
-    "",
+    "ss",
     ""
    ],
    "mat": [
@@ -1680,15 +1687,15 @@
    "kind": "球状",
    "cols": [
     "",
-    "",
+    "pps",
     "pppp",
     "pssss",
     "sspppppp",
-    "brspppp",
-    "bppppps",
+    "brspppps",
+    "bpppppss",
     "bsppppss",
-    "spppp",
-    "spp",
+    "spppps",
+    "spps",
     "sppppp",
     "ppppp",
     "ssp"
@@ -1697,7 +1704,7 @@
     0,
     0,
     1,
-    0,
+    1,
     1,
     1,
     1,
