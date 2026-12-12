@@ -727,7 +727,7 @@ document.getElementById("view").onclick = e => { if (!("ontouchstart" in window)
 addEventListener("wheel", e => { camDist = Math.max(1.5, Math.min(14, camDist * (e.deltaY > 0 ? 1.1 : 0.9))); }, { passive: true });
 addEventListener("keydown", e => { if (e.code === "Space" && !e.repeat) jumpTap(); if (e.code === "KeyG") toggleFly(); if (e.code === "KeyV") toggleView(); });
 addEventListener("mousemove", e => { if (!mdown) return; mdrag += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly); yaw -= (e.clientX - lx) * 0.005; pitch = Math.max(-1.4, Math.min(1.4, pitch - (e.clientY - ly) * 0.005)); lx = e.clientX; ly = e.clientY; });
-for (const id of ["up", "down"]) { const b = document.getElementById(id); b.onmousedown = () => { if (id === "up") { upHeld = true; jumpTap(); } else downHeld = true; }; b.onmouseup = b.onmouseleave = () => id === "up" ? upHeld = false : downHeld = false; }
+for (const id of ["up", "down"]) { const b = document.getElementById(id); b.onmousedown = () => { if (id === "up") { upHeld = true; if (!("ontouchstart" in window)) jumpTap(); } else downHeld = true; }; b.onmouseup = b.onmouseleave = () => id === "up" ? upHeld = false : downHeld = false; }
 
 const hud = document.getElementById("hud"), card = document.getElementById("card"), toast = document.getElementById("toast");
 const flash = document.getElementById("flash"), heat = document.getElementById("heat");
