@@ -1,6 +1,6 @@
 {
  "world": "豆星",
- "day": 249,
+ "day": 254,
  "seed": 20261007,
  "era": 6,
  "env": {
@@ -8,9 +8,9 @@
   "ocean": 70,
   "air": 100,
   "organics": 100,
-  "oxygen": 27.1,
+  "oxygen": 28.48,
   "volcano": 8,
-  "moon": 1,
+  "moon": 6,
   "ice": 0,
   "rain": 0,
   "iron": 0,
@@ -20,7 +20,7 @@
   {
    "name": "铃砂菌",
    "kind": "微生物",
-   "pop": 384,
+   "pop": 335,
    "born": 39,
    "parent": null,
    "traits": {
@@ -33,7 +33,7 @@
   {
    "name": "蓝砂菌",
    "kind": "微生物",
-   "pop": 211,
+   "pop": 182,
    "born": 54,
    "parent": "铃砂菌",
    "traits": {
@@ -46,7 +46,7 @@
   {
    "name": "圆绒菌",
    "kind": "微生物",
-   "pop": 198,
+   "pop": 171,
    "born": 61,
    "parent": "铃砂菌",
    "traits": {
@@ -59,7 +59,7 @@
   {
    "name": "噗圆菌",
    "kind": "微生物",
-   "pop": 174,
+   "pop": 140,
    "born": 64,
    "parent": "铃砂菌",
    "traits": {
@@ -72,7 +72,7 @@
   {
    "name": "毛糖菌",
    "kind": "微生物",
-   "pop": 153,
+   "pop": 114,
    "born": 67,
    "parent": "噗圆菌",
    "traits": {
@@ -85,7 +85,7 @@
   {
    "name": "雾圆菌",
    "kind": "微生物",
-   "pop": 193,
+   "pop": 152,
    "born": 91,
    "parent": "毛糖菌",
    "traits": {
@@ -98,7 +98,7 @@
   {
    "name": "泡芽藻",
    "kind": "藻类",
-   "pop": 5724,
+   "pop": 5493,
    "born": 103,
    "parent": "微生物",
    "traits": {
@@ -111,7 +111,7 @@
   {
    "name": "苔噗菌",
    "kind": "微生物",
-   "pop": 202,
+   "pop": 199,
    "born": 104,
    "parent": "铃砂菌",
    "traits": {
@@ -124,7 +124,7 @@
   {
    "name": "噗铃菌",
    "kind": "微生物",
-   "pop": 151,
+   "pop": 125,
    "born": 123,
    "parent": "蓝砂菌",
    "traits": {
@@ -137,7 +137,7 @@
   {
    "name": "豆咕菌",
    "kind": "微生物",
-   "pop": 181,
+   "pop": 168,
    "born": 124,
    "parent": "蓝砂菌",
    "traits": {
@@ -150,7 +150,7 @@
   {
    "name": "蓝软菌",
    "kind": "微生物",
-   "pop": 167,
+   "pop": 153,
    "born": 135,
    "parent": "铃砂菌",
    "traits": {
@@ -163,7 +163,7 @@
   {
    "name": "圆芽菌",
    "kind": "微生物",
-   "pop": 212,
+   "pop": 205,
    "born": 163,
    "parent": "蓝砂菌",
    "traits": {
@@ -176,7 +176,7 @@
   {
    "name": "芽毛菌",
    "kind": "微生物",
-   "pop": 190,
+   "pop": 195,
    "born": 172,
    "parent": "雾圆菌",
    "traits": {
@@ -189,7 +189,7 @@
   {
    "name": "叮噗菌",
    "kind": "微生物",
-   "pop": 67,
+   "pop": 57,
    "born": 198,
    "parent": "芽毛菌",
    "traits": {
@@ -202,7 +202,7 @@
   {
    "name": "蓝芽水母",
    "kind": "软体",
-   "pop": 54,
+   "pop": 48,
    "born": 205,
    "parent": "藻类",
    "traits": {
@@ -215,7 +215,7 @@
   {
    "name": "叮泡菌",
    "kind": "微生物",
-   "pop": 61,
+   "pop": 55,
    "born": 226,
    "parent": "豆咕菌",
    "traits": {
@@ -228,7 +228,7 @@
   {
    "name": "泡圆水母",
    "kind": "软体",
-   "pop": 800,
+   "pop": 707,
    "born": 229,
    "parent": "蓝芽水母",
    "traits": {
@@ -255,54 +255,6 @@
   "sting"
  ],
  "log": [
-  {
-   "day": 124,
-   "label": "第 121–124 天",
-   "events": [
-    {
-     "icon": "🦠",
-     "who": "噗铃菌",
-     "what": "从蓝砂菌里分化出来，成了一个新物种。",
-     "day": 123,
-     "tag": "第123天"
-    },
-    {
-     "icon": "🦠",
-     "who": "豆咕菌",
-     "what": "从蓝砂菌里分化出来，成了一个新物种。",
-     "day": 124,
-     "tag": "第124天"
-    },
-    {
-     "icon": "🟢",
-     "who": "泡芽藻",
-     "what": "冒出一串串小氧气泡。",
-     "day": 121,
-     "tag": "第121天"
-    },
-    {
-     "icon": "☄️",
-     "who": "陨石",
-     "what": "砸出一个新坑，溅起一圈火星。",
-     "day": 122,
-     "tag": "第122天"
-    },
-    {
-     "icon": "🦠",
-     "who": "噗圆菌",
-     "what": "在热泉边挤成一团团，数量约 7672。",
-     "day": 122,
-     "tag": "第122天"
-    },
-    {
-     "icon": "🦠",
-     "who": "毛糖菌",
-     "what": "在热泉边挤成一团团，数量约 6469。",
-     "day": 122,
-     "tag": "第122天"
-    }
-   ]
-  },
   {
    "day": 129,
    "label": "第 125–129 天",
@@ -1652,10 +1604,58 @@
      "tag": "第248天"
     }
    ]
+  },
+  {
+   "day": 254,
+   "label": "第 250–254 天",
+   "events": [
+    {
+     "icon": "⚡",
+     "who": "闪电",
+     "what": "劈进浅海，水里多了一些奇怪的小分子。",
+     "day": 250,
+     "tag": "第250天"
+    },
+    {
+     "icon": "🪼",
+     "who": "泡圆水母",
+     "what": "吃得伞盖鼓鼓的，在水里一缩一张，约 819 只。",
+     "day": 250,
+     "tag": "第250天"
+    },
+    {
+     "icon": "🦠",
+     "who": "芽毛菌",
+     "what": "又分裂了好几轮，现在约 204 个。",
+     "day": 250,
+     "tag": "第250天"
+    },
+    {
+     "icon": "🟢",
+     "who": "泡芽藻",
+     "what": "冒出一串串小氧气泡。（5 天里 2 次）",
+     "day": 252,
+     "tag": "第252天"
+    },
+    {
+     "icon": "🦠",
+     "who": "叮泡菌",
+     "what": "又分裂了好几轮，现在约 56 个。",
+     "day": 252,
+     "tag": "第252天"
+    },
+    {
+     "icon": "🌧️",
+     "who": "雨",
+     "what": "中雨下了一整天，海洋覆盖到 70%。（5 天里 4 次）",
+     "day": 253,
+     "tag": "第253天"
+    }
+   ]
   }
  ],
- "last_date": "2026-12-15",
- "issue": 71,
+ "last_date": "2026-12-16",
+ "issue": 72,
  "backlog": [],
  "backlog_part": 0,
  "proto_cells": 1,
@@ -1679,8 +1679,8 @@
     "prrrrppppppppppppp",
     "spppppppppppppp",
     "ssppppppppp",
-    "ssss",
-    ""
+    "sssss",
+    "s"
    ],
    "mat": [
     0,
@@ -1709,14 +1709,14 @@
     "sssppppppp",
     "prrrrrrssppp",
     "spprpprrppppp",
-    "brrrppppppss",
-    "brrrssppssppp",
-    "brrsppsppppsss",
-    "sprrrpprppsspp",
-    "prrrrppppppps",
+    "brrrppppppsss",
+    "brrrssppsspppp",
+    "brrsppsppppssss",
+    "sprrrpprppsspps",
+    "prrrrpppppppss",
     "ssppppspspps",
-    "sppsppssp",
-    "pppppppsppp"
+    "sppsppsspspp",
+    "pppppppsppppp"
    ],
    "mat": [
     1,
@@ -1726,10 +1726,10 @@
     1,
     1,
     1,
-    1,
-    1,
+    0,
     1,
     0,
+    1,
     1,
     1
    ],
@@ -1750,9 +1750,9 @@
     "brrprrsppppppppppss",
     "pprrspppppppppss",
     "ppppsppppppss",
-    "sspsppsss",
+    "sspsppsssss",
     "sspss",
-    "sss"
+    "ssss"
    ],
    "mat": [
     1,
@@ -1776,28 +1776,28 @@
    "id": 3,
    "kind": "球状",
    "cols": [
-    "p",
+    "ps",
     "ppsp",
     "pppppps",
-    "pssssspps",
-    "sspppppppppp",
+    "psssssppss",
+    "sspppppppppppp",
     "brsppppspp",
     "bpppppsspps",
-    "bsppppss",
+    "bsppppsspp",
     "sppppss",
     "spps",
     "spppppp",
     "pppppp",
-    "sspss"
+    "sspsss"
    ],
    "mat": [
-    0,
     1,
     1,
     1,
     1,
     1,
-    0,
+    1,
+    1,
     1,
     1,
     1,
