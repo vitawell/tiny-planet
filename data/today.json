@@ -1,17 +1,17 @@
 {
  "world": "豆星",
- "day": 254,
- "day_from": 250,
- "day_to": 254,
- "day_label": "第 250–254 天",
- "issue": 72,
- "sim_days": 5,
+ "day": 257,
+ "day_from": 255,
+ "day_to": 257,
+ "day_label": "第 255–257 天",
+ "issue": 73,
+ "sim_days": 3,
  "more_tomorrow": false,
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "era": "多细胞纪",
  "season": "春",
- "weather": "大风",
- "moon": 6,
+ "weather": "雨",
+ "moon": 1,
  "rust": 0,
  "stromatolites": [
   {
@@ -40,12 +40,12 @@
    ]
   },
   {
-   "h": 15,
+   "h": 16,
    "layers": 4,
    "red": 1,
    "shape": "疙疙瘩瘩的小丘",
    "fabric": "凝块",
-   "match": -0.02,
+   "match": -0.05,
    "id": 1,
    "kind": "球状",
    "cols": [
@@ -57,7 +57,7 @@
     "brrrppppppsss",
     "brrrssppsspppp",
     "brrsppsppppssss",
-    "sprrrpprppsspps",
+    "sprrrpprppssppsp",
     "prrrrpppppppss",
     "ssppppspspps",
     "sppsppsspspp",
@@ -70,7 +70,7 @@
    "red": 2,
    "shape": "尖尖的锥子",
    "fabric": "纹层",
-   "match": 0.52,
+   "match": 0.46,
    "id": 2,
    "kind": "丝状",
    "cols": [
@@ -81,7 +81,7 @@
     "prrspppppppppppppss",
     "brrppprrsrppppppppppss",
     "brrrrsrssppppppppppppss",
-    "brrprrsppppppppppss",
+    "brrprrsppppppppppssp",
     "pprrspppppppppss",
     "ppppsppppppss",
     "sspsppsssss",
@@ -91,11 +91,11 @@
   },
   {
    "h": 14,
-   "layers": 4,
+   "layers": 5,
    "red": 0,
-   "shape": "疙疙瘩瘩的小丘",
+   "shape": "几根小柱子",
    "fabric": "凝块",
-   "match": -0.25,
+   "match": -0.16,
    "id": 3,
    "kind": "球状",
    "cols": [
@@ -105,65 +105,61 @@
     "psssssppss",
     "sspppppppppppp",
     "brsppppspp",
-    "bpppppsspps",
+    "bpppppssppspp",
     "bsppppsspp",
     "sppppss",
     "spps",
     "spppppp",
     "pppppp",
-    "sspsss"
+    "sspssspp"
    ]
   }
  ],
- "rain": 0,
- "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=254",
+ "rain": 3,
+ "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=257",
  "stats": {
-  "地表温度°C": 21,
+  "地表温度°C": 24,
   "海洋%": 70,
   "大气%": 100,
   "有机物": 100,
-  "氧气%": 28.48,
+  "氧气%": 29.31,
   "海水铁%": 0,
   "现存物种": 17,
   "灭绝物种": 0
  },
  "trend": {
-  "氧气%": "27.1→28.48"
+  "地表温度°C": "21→24",
+  "氧气%": "28.48→29.31"
  },
  "species": [
   {
    "name": "泡芽藻",
    "kind": "藻类",
-   "pop": 5493
+   "pop": 5444
   },
   {
    "name": "泡圆水母",
    "kind": "软体",
-   "pop": 707,
+   "pop": 663,
    "hunter": true
   },
   {
    "name": "铃砂菌",
    "kind": "微生物",
-   "pop": 335
+   "pop": 351
   },
   {
    "name": "圆芽菌",
    "kind": "微生物",
-   "pop": 205
+   "pop": 207
   },
   {
    "name": "苔噗菌",
    "kind": "微生物",
-   "pop": 199
+   "pop": 188
   },
   {
    "name": "芽毛菌",
-   "kind": "微生物",
-   "pop": 195
-  },
-  {
-   "name": "蓝砂菌",
    "kind": "微生物",
    "pop": 182
   },
@@ -173,93 +169,98 @@
    "pop": 171
   },
   {
-   "name": "豆咕菌",
+   "name": "蓝砂菌",
    "kind": "微生物",
-   "pop": 168
-  },
-  {
-   "name": "蓝软菌",
-   "kind": "微生物",
-   "pop": 153
+   "pop": 165
   },
   {
    "name": "雾圆菌",
    "kind": "微生物",
-   "pop": 152
+   "pop": 147
+  },
+  {
+   "name": "豆咕菌",
+   "kind": "微生物",
+   "pop": 131
+  },
+  {
+   "name": "蓝软菌",
+   "kind": "微生物",
+   "pop": 126
   },
   {
    "name": "噗圆菌",
    "kind": "微生物",
-   "pop": 140
+   "pop": 122
   },
   {
    "name": "噗铃菌",
    "kind": "微生物",
-   "pop": 125
+   "pop": 121
   },
   {
    "name": "毛糖菌",
    "kind": "微生物",
-   "pop": 114
+   "pop": 99
   },
   {
    "name": "叮噗菌",
    "kind": "微生物",
-   "pop": 57
-  },
-  {
-   "name": "叮泡菌",
-   "kind": "微生物",
-   "pop": 55
+   "pop": 53
   },
   {
    "name": "蓝芽水母",
    "kind": "软体",
-   "pop": 48
+   "pop": 52
+  },
+  {
+   "name": "叮泡菌",
+   "kind": "微生物",
+   "pop": 46
   }
  ],
  "events": [
   {
-   "icon": "⚡",
-   "who": "闪电",
-   "what": "劈进浅海，水里多了一些奇怪的小分子。",
-   "day": 250,
-   "tag": "第250天"
+   "icon": "🟢",
+   "who": "泡芽藻",
+   "what": "冒出一串串小氧气泡。",
+   "day": 255,
+   "tag": "第255天"
   },
   {
    "icon": "🪼",
    "who": "泡圆水母",
-   "what": "吃得伞盖鼓鼓的，在水里一缩一张，约 819 只。",
-   "day": 250,
-   "tag": "第250天"
+   "what": "吃得伞盖鼓鼓的，在水里一缩一张，约 712 只。",
+   "day": 255,
+   "tag": "第255天"
+  },
+  {
+   "icon": "🌙",
+   "who": "小月亮",
+   "what": "残月，静静看着下面。",
+   "day": 255,
+   "tag": "第255天"
+  },
+  {
+   "icon": "🌋",
+   "who": "咕噜火山",
+   "what": "打了个嗝，喷出一小股热气。",
+   "day": 256,
+   "tag": "第256天"
   },
   {
    "icon": "🦠",
-   "who": "芽毛菌",
-   "what": "又分裂了好几轮，现在约 204 个。",
-   "day": 250,
-   "tag": "第250天"
-  },
-  {
-   "icon": "🟢",
-   "who": "泡芽藻",
-   "what": "冒出一串串小氧气泡。（5 天里 2 次）",
-   "day": 252,
-   "tag": "第252天"
+   "who": "噗铃菌",
+   "what": "在热泉边挤成一团团，数量约 124。",
+   "day": 256,
+   "tag": "第256天"
   },
   {
    "icon": "🦠",
-   "who": "叮泡菌",
-   "what": "又分裂了好几轮，现在约 56 个。",
-   "day": 252,
-   "tag": "第252天"
-  },
-  {
-   "icon": "🌧️",
-   "who": "雨",
-   "what": "中雨下了一整天，海洋覆盖到 70%。（5 天里 4 次）",
-   "day": 253,
-   "tag": "第253天"
+   "who": "豆咕菌",
+   "what": "又分裂了好几轮，现在约 131 个。（3 天里 2 次）",
+   "day": 257,
+   "tag": "第257天"
   }
  ]
 }
