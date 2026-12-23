@@ -1,17 +1,17 @@
 {
  "world": "豆星",
- "day": 269,
- "day_from": 269,
- "day_to": 269,
- "day_label": "第 269 天",
- "issue": 78,
+ "day": 270,
+ "day_from": 270,
+ "day_to": 270,
+ "day_label": "第 270 天",
+ "issue": 79,
  "sim_days": 1,
  "more_tomorrow": false,
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "era": "登陆纪",
  "season": "秋",
  "weather": "雨",
- "moon": 5,
+ "moon": 6,
  "rust": 0,
  "stromatolites": [
   {
@@ -116,15 +116,15 @@
   }
  ],
  "rain": 1,
- "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=269",
+ "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=270",
  "stats": {
-  "地表温度°C": 30,
+  "地表温度°C": 29,
   "海洋%": 70,
   "大气%": 100,
   "有机物": 100,
-  "氧气%": 32.34,
+  "氧气%": 32.6,
   "海水铁%": 0,
-  "现存物种": 19,
+  "现存物种": 20,
   "灭绝物种": 0
  },
  "trend": {},
@@ -132,118 +132,136 @@
   {
    "name": "泡芽藻",
    "kind": "藻类",
-   "pop": 4575
+   "pop": 5074
   },
   {
    "name": "泡圆水母",
    "kind": "软体",
-   "pop": 760,
+   "pop": 699,
    "hunter": true
   },
   {
    "name": "铃砂菌",
    "kind": "微生物",
-   "pop": 415
+   "pop": 444
   },
   {
    "name": "圆绒菌",
    "kind": "微生物",
-   "pop": 213
+   "pop": 221
   },
   {
    "name": "苔噗菌",
    "kind": "微生物",
-   "pop": 202
-  },
-  {
-   "name": "雾圆菌",
-   "kind": "微生物",
-   "pop": 161
+   "pop": 181
   },
   {
    "name": "芽毛菌",
    "kind": "微生物",
-   "pop": 160
+   "pop": 161
   },
   {
-   "name": "蓝砂菌",
+   "name": "雾圆菌",
    "kind": "微生物",
    "pop": 159
   },
   {
+   "name": "蓝砂菌",
+   "kind": "微生物",
+   "pop": 154
+  },
+  {
    "name": "噗圆菌",
    "kind": "微生物",
-   "pop": 141
+   "pop": 139
   },
   {
    "name": "豆咕菌",
    "kind": "微生物",
-   "pop": 127
+   "pop": 125
   },
   {
    "name": "蓝软菌",
    "kind": "微生物",
-   "pop": 123
-  },
-  {
-   "name": "圆芽菌",
-   "kind": "微生物",
-   "pop": 116
+   "pop": 115
   },
   {
    "name": "噗铃菌",
    "kind": "微生物",
-   "pop": 109
+   "pop": 111
+  },
+  {
+   "name": "圆芽菌",
+   "kind": "微生物",
+   "pop": 111
   },
   {
    "name": "毛糖菌",
    "kind": "微生物",
-   "pop": 83
-  },
-  {
-   "name": "蓝芽水母",
-   "kind": "软体",
-   "pop": 66
+   "pop": 88
   },
   {
    "name": "叮噗菌",
    "kind": "微生物",
-   "pop": 61
+   "pop": 63
+  },
+  {
+   "name": "蓝芽水母",
+   "kind": "软体",
+   "pop": 62
   },
   {
    "name": "叮泡菌",
    "kind": "微生物",
-   "pop": 43
+   "pop": 42
   },
   {
    "name": "跳毛苔",
    "kind": "苔藓",
-   "pop": 32
+   "pop": 34
   },
   {
    "name": "雾软菇",
    "kind": "真菌",
    "pop": 8
+  },
+  {
+   "name": "软芽鱼",
+   "kind": "鱼",
+   "pop": 7,
+   "hunter": true
   }
  ],
  "events": [
   {
+   "icon": "🐟",
+   "who": "软芽鱼",
+   "what": "【里程碑】长出了一根硬硬的脊梁，在浅海里游得飞快。",
+   "day": 270
+  },
+  {
+   "icon": "🌋",
+   "who": "咕噜火山",
+   "what": "打了个嗝，喷出一小股热气。",
+   "day": 270
+  },
+  {
    "icon": "🌧️",
    "who": "雨",
    "what": "小雨下了一整天，海洋覆盖到 70%。",
-   "day": 269
+   "day": 270
   },
   {
    "icon": "🦠",
-   "who": "叮噗菌",
-   "what": "在热泉边挤成一团团，数量约 61。",
-   "day": 269
+   "who": "苔噗菌",
+   "what": "在热泉边挤成一团团，数量约 181。",
+   "day": 270
   },
   {
-   "icon": "🍄",
-   "who": "雾软菇",
-   "what": "一夜之间冒出几个小白点。",
-   "day": 269
+   "icon": "🌿",
+   "who": "跳毛苔",
+   "what": "在岸边石缝里又铺开一小片。",
+   "day": 270
   }
  ]
 }
