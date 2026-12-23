@@ -592,11 +592,14 @@ const CRIT = { "软体": { icon: "🪼", hab: "aqua", sp: 0.8, sz: 0.7, n: 10 },
 const critters = [];
 { const deep = (x, z) => seaLevel && SURF - 0.85 - H[x][z] >= 1, dry = (x, z) => !(seaLevel && H[x][z] <= seaLevel) && !lavaCells.has(x + "," + z);
   let k = 0;
-  for (const [kind, c] of Object.entries(CRIT)) { if (!kindsAlive.has(kind)) continue; const tex = emojiTex(c.icon);
-    for (let i = 0, tries = 0; i < c.n * SC && tries < 3000; tries++) { const x = 2 + Math.floor(hash(k * 7 + tries, 91) * (N - 4)), z = 2 + Math.floor(hash(93, k * 5 + tries) * (N - 4));
+  for (const [kind, c] of Object.entries(CRIT)) { if (!kindsAlive.has(kind)) continue; const tex = kind === "鱼" ? null : emojiTex(c.icon);
+    // 鱼按真实条数放（第 270 天只有 7 条），最少 4、最多原来的上限，免得一下子冒出一大群
+    const want = kind === "鱼" ? Math.min(c.n * SC, Math.max(4, Math.round(species.filter(x => x.kind === "鱼").reduce((a, x) => a + (parseFloat(x.pop) || 0), 0)))) : c.n * SC;
+    for (let i = 0, tries = 0; i < want && tries < 3000; tries++) { const x = 2 + Math.floor(hash(k * 7 + tries, 91) * (N - 4)), z = 2 + Math.floor(hash(93, k * 5 + tries) * (N - 4));
       if (c.hab === "aqua" ? !deep(x, z) : !dry(x, z)) continue;
       if (c.hunt && vents.length && !vents.some(([vx, vz]) => Math.hypot(vx - x, vz - z) < 9) && tries < 2500) continue;   // 刺胞水母守在菌多的热泉附近
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c.tint || 0xffffff })); s.scale.set(c.sz, c.sz, 1); scene.add(s);
+      let s; if (kind === "鱼") { s = makeFish(c.sz * 0.75, false); s.rotation.y = Math.random() * 6.28; }
+      else { s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c.tint || 0xffffff })); s.scale.set(c.sz, c.sz, 1); } scene.add(s);
       const y = c.hab === "aqua" ? H[x][z] + 0.4 + Math.random() * Math.max(0, SURF - 1 - H[x][z]) : H[x][z] + (c.hab === "air" ? 4 + Math.random() * 4 : c.sz / 2);
       critters.push({ kind, c, s, x: x + 0.5, y, z: z + 0.5, hx: x + 0.5, hz: z + 0.5, tx: x + 0.5, tz: z + 0.5, ty: y, wt: 0, tgt: null }); s.position.set(x + 0.5, y, z + 0.5); i++; k++; } } }
 let feedCd = 0, hunterSaidT = 0, meals = 0, ateT = 0;
@@ -663,6 +666,9 @@ function foodStep(dt) {
     else ty = g + c.c.sz / 2 + (c.kind === "小兽" && dl > 0.3 ? Math.abs(Math.sin(tAll * 8 + c.s.id)) * 0.3 : 0);
     c.y += (ty - c.y) * Math.min(1, dt * 3);
     c.s.position.set(c.x, c.y + (c.c.hab === "aqua" ? Math.sin(tAll * 2 + c.s.id) * 0.05 : 0), c.z);
+    if (c.s.userData.segs) { const mvx = c.x - (c.px ?? c.x), mvz = c.z - (c.pz ?? c.z), sp = Math.hypot(mvx, mvz) / Math.max(dt, 1e-3);   // 鱼头朝游的方向，游得快尾巴甩得快
+      if (sp > 0.05) { const want = Math.atan2(-mvx, -mvz); let d = want - c.s.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); c.s.rotation.y += d * Math.min(1, dt * 5); }
+      c.px = c.x; c.pz = c.z; swimFish(c.s, tAll, Math.min(1, sp / 2.5)); }
     if (c.tgt && Math.hypot(c.tgt.x - c.x, c.tgt.z - c.z) < 0.7 && Math.abs(c.tgt.y - c.y) < 1.2) c.tgt.amt -= dt * 0.05; }
   // 你自己是捕食者时：贴近猎物就吃掉它（只在本机画面里，不写存档）
   if (role.hunter) { const prey = PLAYER_DIET[role.kind] || [], R = 0.5 + role.eye * 0.6;
@@ -863,6 +869,48 @@ function thwip() { try { actx = actx || new (window.AudioContext || window.webki
   const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); src.buffer = buf;
   f.type = "bandpass"; f.Q.value = 2.5; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(700, t + 0.18);
   g.gain.setValueAtTime(0.35, t); src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t); } catch (e) {} }
+// ---------- 体素鱼（2026-12-23 重做）：你自己和浅海里的鱼共用一个造型 ----------
+// 头朝 -z。身体分 5 节从头到尾收细，游的时候一节一节左右摆成 S 形，叉形尾巴甩得最大；
+// 背上一排骨白小方块是“硬脊梁”（第 270 天的里程碑），背鳍、胸鳍半透明，大眼睛带高光，背深腹浅。
+// full=true 给你自己用（多一层背纹和腹色、胸鳍会扑）；海里的鱼用简化版，省 draw call。
+var FISH_GEO, FISH_MAT;   // 用 var + 函数声明：海里的鱼在这段代码之前就要造出来
+function fishMat(c, op = 1) { FISH_MAT = FISH_MAT || {}; return FISH_MAT[c + "_" + op] || (FISH_MAT[c + "_" + op] = op < 1
+  ? new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: op, depthWrite: false, emissive: new THREE.Color(c).multiplyScalar(0.45) })
+  : new THREE.MeshLambertMaterial({ color: c, emissive: new THREE.Color(c).multiplyScalar(0.45) })); }   // 自发一点光：隔着 0.8 不透明的海面也看得出橙色
+function makeFish(L, full) {
+  FISH_GEO = FISH_GEO || new THREE.BoxGeometry(1, 1, 1);
+  const root = new THREE.Group(), cube = (par, w, h, d, c, x, y, z, op) => { const m = new THREE.Mesh(FISH_GEO, fishMat(c, op));
+    m.scale.set(w * L, h * L, d * L); m.position.set(x * L, y * L, z * L); par.add(m); return m; };
+  const BODY = 0xf29a62, BACK = 0xc8643c, BELLY = 0xfde6c8, BONE = 0xf7f1e3, FIN = 0xffb27a;
+  // [z, 宽, 高, 长]
+  const SEG = [[-0.34, 0.22, 0.36, 0.26], [-0.1, 0.25, 0.44, 0.24], [0.12, 0.2, 0.36, 0.22], [0.3, 0.14, 0.25, 0.16], [0.43, 0.08, 0.15, 0.12]];   // 侧扁：比高窄
+  const segs = SEG.map(([z, w, h, d], i) => { const sg = new THREE.Group(); sg.position.z = z * L; root.add(sg);
+    cube(sg, w, h, d, BODY, 0, 0, 0);
+    cube(sg, w * 0.86, h * 0.22, d * 1.02, BACK, 0, h * 0.4, 0);                       // 背上深一道
+    if (full || i < 3) cube(sg, w * 0.8, h * 0.2, d * 1.02, BELLY, 0, -h * 0.41, 0);    // 肚皮浅色
+    if (i < 4) cube(sg, 0.05, 0.05, 0.06, BONE, 0, h / 2 + 0.02, 0);                   // 硬脊梁：一节一颗骨白小方块
+    return sg; });
+  const head = segs[0];
+  cube(head, 0.16, 0.24, 0.1, BODY, 0, -0.03, -0.17);                                   // 吻部
+  cube(head, 0.1, 0.04, 0.02, 0x7a2e1c, 0, -0.08, -0.225);                             // 嘴
+  for (const sx of [-1, 1]) { cube(head, 0.03, 0.13, 0.13, 0xffffff, sx * 0.115, 0.05, -0.05);   // 大眼睛
+    cube(head, 0.02, 0.08, 0.08, 0x141414, sx * 0.128, 0.04, -0.06); cube(head, 0.01, 0.035, 0.035, 0xffffff, sx * 0.135, 0.075, -0.085); }
+  cube(segs[1], 0.03, 0.16, 0.2, FIN, 0, 0.3, 0.03, 0.8); cube(segs[2], 0.03, 0.1, 0.14, FIN, 0, 0.23, 0.02, 0.8);                               // 背鳍
+  if (full) cube(segs[2], 0.03, 0.1, 0.14, FIN, 0, -0.22, 0.02, 0.8);                   // 臀鳍
+  const pecs = full ? [-1, 1].map(sx => { const pv = new THREE.Group(); pv.position.set(sx * 0.13 * L, -0.08 * L, 0); segs[1].add(pv);
+    cube(pv, 0.03, 0.1, 0.16, FIN, sx * 0.02, 0, 0.06, 0.85); pv.userData.sx = sx; return pv; }) : [];
+  const tail = new THREE.Group(); tail.position.z = 0.5 * L; root.add(tail);             // 叉形尾巴
+  cube(tail, 0.03, 0.08, 0.1, FIN, 0, 0, 0.04, 0.9);
+  const up = cube(tail, 0.03, 0.2, 0.12, FIN, 0, 0.1, 0.12, 0.9); up.rotation.x = -0.55;
+  const dn = cube(tail, 0.03, 0.2, 0.12, FIN, 0, -0.1, 0.12, 0.9); dn.rotation.x = 0.55;
+  root.userData = { segs, tail, pecs, L, z0: SEG.map(x => x[0]), ph: Math.random() * 6.28 };
+  return root;
+}
+// 游动：从头到尾传一道波，越往后摆得越大；speed 0~1（停着时只轻轻摆尾）
+function swimFish(f, t, speed) { const U = f.userData, w = t * (3 + 7 * speed) + U.ph, amp = 0.025 + 0.05 * speed;
+  U.segs.forEach((sg, i) => { sg.position.x = Math.sin(w - i * 0.85) * amp * i * i * 0.35 * U.L; sg.rotation.y = Math.cos(w - i * 0.85) * (0.08 + 0.12 * speed) * i * 0.45; });
+  U.tail.position.x = Math.sin(w - 5 * 0.85) * amp * 3 * U.L; U.tail.rotation.y = Math.cos(w - 5 * 0.85) * (0.35 + 0.35 * speed);
+  U.pecs.forEach(p => { p.rotation.y = p.userData.sx * (0.35 + Math.sin(t * 6 + U.ph) * 0.3); }); }
 // ---------- 看得见自己：方块小人（按物种换造型）+ 第三人称跟随镜头 ----------
 function makeAvatar() {
   const g = new THREE.Group(), s = Math.max(0.35, role.eye * 1.1);   // 身高大约和原来的视线高度一样
@@ -888,7 +936,7 @@ function makeAvatar() {
     const ten = []; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, x = Math.cos(a) * 0.25, z = Math.sin(a) * 0.25;
       const nseg = hc ? 4 : 3; ten.push([...Array(nseg).keys()].map(j => jbox(0.06, 0.16, 0.06, hc ? (j === nseg - 1 ? 0xff4a6a : 0xf4c8ec) : j ? 0xd8f0ff : 0xa8dcff, x, 0.42 - j * 0.16, z))); }
     g.userData.jelly = { bell, ten, s }; }
-  else if (k === "鱼") { box(0.4, 0.4, 0.9, 0xf0a040, 0, 0.45, 0); box(0.35, 0.45, 0.06, 0xd07a20, 0, 0.45, 0.5); eyes(0.55, -0.46, 0.14); }
+  else if (k === "鱼") { const f = makeFish(s * 1.25, true); f.position.y = 0.42 * s; g.add(f); g.userData.fish = f; }
   else if (k === "虫") { for (let i = 0; i < 4; i++) box(0.32, 0.28, 0.3, i % 2 ? 0x6fa84a : 0x86c25a, 0, 0.18, i * 0.28 - 0.3); eyes(0.25, -0.46, 0.08); }
   else if (k === "植物") { box(0.12, 0.9, 0.12, 0x3f7d3a, 0, 0.45, 0); box(0.5, 0.08, 0.25, 0x5fbf4a, -0.2, 0.7, 0); box(0.5, 0.08, 0.25, 0x5fbf4a, 0.2, 0.55, 0);
     box(0.35, 0.3, 0.35, 0xff8fb0, 0, 0.98, 0); eyes(1.0, -0.18, 0.08); }
@@ -910,7 +958,7 @@ const plane = (() => { const g = new THREE.Group(), L = Math.max(1, role.eye * 2
   b(0.1, 0.05, 0.14, 0x9fd3ff, 0, 0.4, -0.18);         // 座舱
   const prop = b(0.36, 0.03, 0.015, 0x333333, 0, 0.3, -0.52); g.userData.prop = prop;
   g.visible = false; avatar.add(g); return g; })();
-let thirdP = true, camDist = 2.2 + role.eye * 2.2, camNow = camDist;
+let thirdP = true, camDist = role.kind === "鱼" ? 2.6 : 2.2 + role.eye * 2.2, camNow = camDist;   // 鱼小，镜头靠近一点
 const viewBtn = document.getElementById("view");
 function toggleView(on = !thirdP) { thirdP = on; viewBtn.textContent = on ? "第三" : "第一"; say(on ? "第三人称：看得见自己（滚轮/双指远近）" : "第一人称"); }
 const camTgt = new THREE.Vector3(), camDir = new THREE.Vector3();
@@ -918,11 +966,15 @@ function placeCamera(dt, bob) {
   if (flying) { pitch += (fl.pitch * 0.6 - 0.18 - pitch) * Math.min(1, dt * 3); camera.rotation.set(pitch, yaw, -fl.roll * 0.45, "YXZ"); }   // 追尾镜头，跟着机身倾斜
   else camera.rotation.set(pitch, yaw, 0, "YXZ");
   if (!thirdP) { avatar.visible = false; camera.position.set(px, py + role.eye + bob, pz); return; }
-  avatar.visible = true; camTgt.set(px, py + role.eye * 0.9 + 0.3, pz);
+  avatar.visible = true;
+  // 鱼在海里时镜头留在水面下：隔着 0.8 不透明的海面往下看，鱼只剩一团绿影（2026-12-23）
+  const fishUnder = role.kind === "鱼" && !flying && seaLevel && isWater(px, pz) && py < SURF;
+  camTgt.set(px, fishUnder ? Math.min(py + 0.55, SURF - 0.3) : py + role.eye * 0.9 + 0.3, pz);
   camera.getWorldDirection(camDir);
   let d = 0.4;   // 镜头往后退，碰到地形就停在前面，免得钻进山里
   for (; d < camDist; d += 0.2) { const x = camTgt.x - camDir.x * d, y = camTgt.y - camDir.y * d, z = camTgt.z - camDir.z * d;
-    if (y < ground(Math.min(N - 1, Math.max(0, x)), Math.min(N - 1, Math.max(0, z))) + 0.25) break; }
+    if (y < ground(Math.min(N - 1, Math.max(0, x)), Math.min(N - 1, Math.max(0, z))) + 0.25) break;
+    if (fishUnder && y > SURF - 0.15) break; }   // 往下看时镜头会抬高，别让它冒出水面
   if (flying) d = Math.max(d, Math.min(camDist + 2, 3.5 + fl.v * 0.08));   // 飞行时镜头拉远一点，速度越快越远
   camNow = d < camNow ? d : camNow + (d - camNow) * Math.min(1, dt * 4);
   camera.position.copy(camTgt).addScaledVector(camDir, -camNow);
@@ -935,6 +987,7 @@ function poseAvatar(dt, moving, swimming) {
   avatar.userData.legs.forEach((l, i) => l.rotation.x = moving ? Math.sin(tAll * 12 + i * Math.PI) * 0.6 : 0);
   if (avatar.userData.chain) { const cs = avatar.userData.chainS; avatar.userData.chain.forEach((b, i) => { if (!i) return;
       b.position.x = Math.sin(tAll * (moving ? 7 : 2.5) - i * 0.8) * 0.045 * i * cs; b.rotation.y = Math.cos(tAll * (moving ? 7 : 2.5) - i * 0.8) * 0.35; }); }
+  if (avatar.userData.fish) swimFish(avatar.userData.fish, tAll, moving ? 1 : 0.15);
   if (avatar.userData.jelly) { const J = avatar.userData.jelly, w = tAll * (moving ? 5 : 2), pulse = Math.sin(w);
     J.bell[0].scale.set(1 + 0.12 * pulse, 1 - 0.18 * pulse, 1 + 0.12 * pulse); J.bell[1].scale.set(1 + 0.08 * pulse, 1 - 0.12 * pulse, 1 + 0.08 * pulse);
     J.ten.forEach((t, i) => t.forEach((b, j) => { b.position.x = (Math.cos(i / 6 * Math.PI * 2) * 0.25 + Math.sin(w - 1 - j * 0.9 + i) * 0.03 * (j + 1)) * J.s;
