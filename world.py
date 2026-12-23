@@ -887,7 +887,7 @@ def main():
         "stats": stats_of(s), "trend": trend,
         # 全部现存物种（按数量降序）。之前 [:8] 截断让高营养级（鱼/植物/小兽）被微生物挤出列表，
         # play.html 把这份列表当成“全部现存物种”，导致活着的物种在前端不可见。
-        "species": [dict({"name": x["name"], "kind": x["kind"], "pop": x["pop"]}, **({"hunter": True} if diet_of(x) else {})) for x in sorted(alive, key=lambda x: -x["pop"])],
+        "species": [dict({"name": x["name"], "kind": x["kind"], "pop": x["pop"], "born": x.get("born")}, **({"hunter": True} if diet_of(x) else {})) for x in sorted(alive, key=lambda x: -x["pop"])],
         "events": events,
     }
     s["log"] = (s["log"] + [{"day": s["day"], "label": label, "events": events}])[-30:]

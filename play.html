@@ -177,6 +177,10 @@ const S = d.stats || {};
 const temp = S["地表温度°C"] ?? 20, ocean = S["海洋%"] ?? 0, air = S["大气%"] ?? 30, oxy = S["氧气%"] ?? 0;
 const events = d.events || [];
 const species = d.species || [];
+if (species.length && species.some(x => !Number.isFinite(x.born))) {   // 旧 today.json 没有 born：从 state.json 补
+  try { const st = await (await fetch(new URL("state.json", DATA_URL).href + "?t=" + Date.now(), { cache: "no-store" })).json();
+    const bm = new Map((st.species || []).map(x => [x.name, x.born])); for (const x of species) if (!Number.isFinite(x.born) && Number.isFinite(bm.get(x.name))) x.born = bm.get(x.name);
+  } catch (e) { console.warn("[role] state.json 读不到，按固定门类顺序选角色", e); } }
 const label = d.day_label || ("第 " + d.day + " 天");
 const hasIcon = i => events.some(e => e.icon === i);
 const hasWeather = typeof d.weather === "string" && d.weather.trim().length > 0;
@@ -204,7 +208,15 @@ if (!species.length) {
   const ORDER = ["微生物", "藻类", "软体", "鱼", "苔藓", "真菌", "植物", "虫", "小兽"];
   const rank = k => ORDER.indexOf(k);
   // 同一类里，会捕食的那支（新演化出来的）优先，其次数量多的
-  const better = (b, a) => rank(b.kind) > rank(a.kind) || (b.kind === a.kind && (!!b.hunter > !!a.hunter || (!!b.hunter === !!a.hunter && b.pop > a.pop)));
+  // 2026-12-23：门类的新旧按“这一类第一次出现的那天”比，而不是写死的 ORDER。
+  // 真实演化里鱼可能晚于苔藓、真菌出现（第 270 天就是这样），写死的顺序会让角色停在真菌上。
+  // born 来自 today.json；旧的 today.json 没有这个字段时，退回去读同目录的 state.json；都没有才用 ORDER。
+  const firstDay = {};
+  for (const x of species) if (Number.isFinite(x.born)) firstDay[x.kind] = Math.min(firstDay[x.kind] ?? Infinity, x.born);
+  const newer = (b, a) => { const fb = firstDay[b.kind], fa = firstDay[a.kind];
+    if (Number.isFinite(fb) && Number.isFinite(fa) && fb !== fa) return fb > fa;
+    return rank(b.kind) > rank(a.kind); };
+  const better = (b, a) => (b.kind !== a.kind && newer(b, a)) || (b.kind === a.kind && (!!b.hunter > !!a.hunter || (!!b.hunter === !!a.hunter && b.pop > a.pop)));
   const top = species.reduce((a, b) => better(b, a) ? b : a);
   const most = species[0].name === top.name;
   const sea = SEA.has(top.kind);
@@ -213,7 +225,7 @@ if (!species.length) {
     eye: tiny ? 0.25 : top.kind === "虫" ? 0.35 : top.kind === "小兽" ? 0.7 : top.kind === "植物" ? 2.4 : sea ? 0.6 : 0.5,
     speed: tiny ? 1.9 : top.kind === "鱼" ? 6 : top.kind === "小兽" ? 5.4 : top.kind === "植物" ? 0.72 : 3,   // 2026-12-02 整体调快约两成
     jump: top.kind === "小兽" ? 8 : top.kind === "虫" ? 4 : 0, heatProof: false,
-    intro: `你是 ${top.name}（${top.kind}），豆星上最新出现的一类生物，${most ? "也是数量最多的，" : "眼下"}约 ${top.pop}${top.kind === "软体" ? " 只" : ""}。`
+    intro: `你是 ${top.name}（${top.kind}），豆星上最新出现的一类生物，${most ? "也是数量最多的，" : "眼下"}约 ${top.pop}${top.kind === "软体" ? " 只" : top.kind === "鱼" ? " 条" : ""}。`
          + (top.hunter ? "你会捕食：靠近别的小生物就能把它吃掉。" : "") + (sea ? "从水里出发，想上岸、想飞都可以。" : "在陆地上走走，看看今天的事。") };
   if (top.kind === "植物") role.intro += "（植物走得很慢，这很正常）";
 }
