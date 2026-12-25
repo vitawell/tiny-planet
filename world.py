@@ -432,7 +432,7 @@ def simulate(s, rng):
     e["oxygen"] = clamp(round(e["oxygen"] + o2, 2), 0, 60)
 
     algae_pop = sum(x["pop"] for x in s["species"] if x["kind"] == "藻类" and x["pop"] > 0)
-    stroma_step(s, d, season, algae_pop, bool(e.get("ice")), ev, e.get("rust", 0))
+    stroma_step(s, d, algae_pop, bool(e.get("ice")), ev, e.get("rust", 0))
 
     # 缓慢分化：现有类别里偶尔分出新物种
     alive = [x for x in s["species"] if x["pop"] > 30]
@@ -497,7 +497,7 @@ def _st_new(i):
     return {"id": i, "kind": ST_KIND_OF[i % len(ST_KIND_OF)], "cols": cols, "mat": [1 if cl else 0 for cl in cols], "born": None}
 
 
-def stroma_step(s, d, season, algae, iced, ev, rust=0):
+def stroma_step(s, d, algae, iced, ev, rust=0):
     # 简化成“每列一摞”的高度场：沉积颗粒落进吸附半径里最稳的位置（周围比它高的列越多越稳），
     # 有菌席的列在夏天往上沉淀一层矿物，比邻居高的列晒到更多光、长得更快；菌席被泥埋住后要慢慢重新长过来。
     # 丝状菌席会钻出泥沙、往高处滑行，沉淀集中在顶上；球状菌席容易被埋，又到处冒出一小团一小团，沉淀不太跟季节走。
@@ -605,8 +605,6 @@ def rust_colloid(s, d, site, cols, mat, rust, rainy):
             if not low or rr.random() < 0.5: break
             x = rr.choice(low)
         cols[x].append("r"); got += 1
-    if got:
-        site["rust_n"] = site.get("rust_n", 0) + got
     return got
 
 
@@ -747,15 +745,8 @@ MAX_MILESTONE = 1 # 一期最多一个里程碑，让每个里程碑都有自己
 PER_ISSUE = 6     # 一期最多展示的事件条数
 
 
-def classify(x):
-    """事件重要性：3 里程碑，2 物种诞生/灭绝等大事，1 日常。
-    只看事件自带的结构化字段（rank/kind），不再匹配文案——改文案不会改变分级。
-    兼容旧存档：dict 事件优先读 rank，其次 kind；历史上没有 rank 的老 dict 视为日常。"""
-    return ev_rank(x)
-
-
 def day_score(before, after, ev):
-    sc = sum({3: 10, 2: 4, 1: 0}[classify(x)] for x in ev)
+    sc = sum({3: 10, 2: 4, 1: 0}[ev_rank(x)] for x in ev)
     sc += min(3, abs(after["temp"] - before["temp"]) / 50)
     sc += abs(after["ocean"] - before["ocean"]) / 5
     sc += abs(after["organics"] - before["organics"]) / 10
@@ -831,7 +822,7 @@ def main():
         season = SEASONS[(s["day"] // 7) % 4]
         sims = 0
     else:
-        start = json.loads(json.dumps(s["env"])); start_stats = stats_of(s)
+        start_stats = stats_of(s)
         days, total = [], 0.0
         while True:
             snap = json.loads(json.dumps(s))

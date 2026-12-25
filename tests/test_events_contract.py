@@ -75,9 +75,9 @@ class TestEventClassification(TinyPlanetTestBase):
     """修复4a：分级只看结构化字段，与文案无关。"""
 
     def test_rank_from_tuple_not_text(self):
-        self.assertEqual(world.classify(world.event("🪦", "x", "随便改成日常口吻", world.RANK_EVENT, "extinct")), 2)
-        self.assertEqual(world.classify(world.event("🌙", "x", "写着【里程碑】的月亮", world.RANK_MILESTONE, "milestone")), 3)
-        self.assertEqual(world.classify(world.event("☄️", "x", "【里程碑】字样但只是陨石", world.RANK_ROUTINE, "routine")), 1)
+        self.assertEqual(world.ev_rank(world.event("🪦", "x", "随便改成日常口吻", world.RANK_EVENT, "extinct")), 2)
+        self.assertEqual(world.ev_rank(world.event("🌙", "x", "写着【里程碑】的月亮", world.RANK_MILESTONE, "milestone")), 3)
+        self.assertEqual(world.ev_rank(world.event("☄️", "x", "【里程碑】字样但只是陨石", world.RANK_ROUTINE, "routine")), 1)
 
     def test_legacy_tuple_backcompat(self):
         # 遗留 3 元组不含结构化 rank/kind，不再按文案前缀匹配，统一按日常处理（不崩溃）
