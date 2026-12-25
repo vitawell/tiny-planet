@@ -408,7 +408,7 @@ function batchBoxes(items, castName) {
   }
   decoIM = batchBoxes(decoItems, "装饰物/树干"); decoList = decoItems; if (decoIM) decoIM.castShadow = decoIM.receiveShadow = true;
 }
-let waterSurf = null;
+let waterSurf = null, waveCols;
 if (seaLevel) {
   const algae = kindsAlive.has("藻类");
   // 海洋生锈：rust 0~1，铁锈越多海水越红；铁沉完后慢慢变回蓝绿
@@ -425,6 +425,7 @@ if (seaLevel) {
   // renderOrder 调大，水面就总在水下的半透明东西（水母、你玩的水母）之后画，水母透过水面看得见。
   water.renderOrder = 2; under.renderOrder = 2;
   waterSurf = water;
+  waveCols = new Float64Array(water.geometry.parameters.widthSegments + 1);
 }
 // 方块云：慢慢飘，下雨时更多更灰；几何体共用一块单位立方体，大小用 scale 表示（不再每朵一份 BoxGeometry）
 const clouds = new THREE.Group(); scene.add(clouds);
@@ -716,13 +717,9 @@ const markers = events.map((ev, i) => {
   let [x, z] = spot(ev, i);
   for (let k = 0; k < 6 && placed.some(([a, b]) => Math.hypot(a - x, b - z) < 3); k++) { x += 3; z -= 1; }   // 同类事件别叠在一起
   x = Math.min(N - 2, Math.max(1, Math.round(x))); z = Math.min(N - 2, Math.max(1, Math.round(z))); placed.push([x, z]);
-  const base = Math.max(H[x][z], role.mode === "swim" ? seaLevel - 1 : 0);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(ev.icon), depthTest: false, fog: false })); s.scale.set(1.4, 1.4, 1);
-  s.position.set(x + 0.5, base + 1.6, z + 0.5);   // 只用于定位，主画面不显示
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.08, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffe27a, fog: false }));
-  ring.rotation.x = Math.PI / 2; ring.position.set(x + 0.5, base + 0.15, z + 0.5);
-  return { ev, s, ring, found: false, y: s.position.y };
+  return { ev, x: x + 0.5, z: z + 0.5, found: false };
 });
+let shownMarker = null;
 
 // ---------- 玩家 ----------
 function ground(x, z) { const xi = Math.floor(x), zi = Math.floor(z); return (H[xi] && H[xi][zi] != null) ? H[xi][zi] : 0; }
@@ -838,7 +835,7 @@ const mapBase = document.createElement("canvas"); mapBase.width = mapBase.height
     g.fillRect(x * K, z * K, K + 0.5, K + 0.5); } }
 function drawMap() { mg.drawImage(mapBase, 0, 0);
   mg.font = "30px serif"; mg.textAlign = "center"; mg.textBaseline = "middle";
-  for (const m of markers) { const x = m.s.position.x * K, z = m.s.position.z * K;
+  for (const m of markers) { const x = m.x * K, z = m.z * K;
     mg.globalAlpha = m.found ? 0.45 : 1; mg.fillStyle = m.found ? "#7affb0" : "#ffe27a"; mg.beginPath(); mg.arc(x, z, 17, 0, 7); mg.fill();
     mg.fillText(m.ev.icon, x, z + 1); mg.globalAlpha = 1; }
   mg.save(); mg.translate(px * K, pz * K); mg.rotate(-yaw); mg.fillStyle = "#fff"; mg.beginPath(); mg.moveTo(0, -12); mg.lineTo(8, 9); mg.lineTo(-8, 9); mg.fill(); mg.restore(); }
@@ -1046,6 +1043,7 @@ const bombBtn = document.getElementById("bomb");
 const MIS_SPEED = 34, MIS_G = 7, MIS_LIFE = 6, BLAST_R = 3.2, CRATER_T = 45, MIS_CD = 0.45;
 const missiles = []; let misCd = 0, shakeT = 0, misSaid = false;
 const misGeo = new THREE.BoxGeometry(0.16, 0.16, 0.7), misMat = new THREE.MeshLambertMaterial({ color: 0xd8dde4 }), flameMat = new THREE.MeshBasicMaterial({ color: 0xffb040, fog: false });
+const flameGeo = new THREE.BoxGeometry(0.12, 0.12, 0.3);
 const blastMat = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0, depthWrite: false, fog: false });
 const blasts = [];
 const DEB = 90, debris = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshLambertMaterial(), DEB), debS = [];
@@ -1055,7 +1053,7 @@ let debI = 0;
 function fireMissile() {
   if (!flying) return; if (misCd > 0) return; misCd = MIS_CD; bombBtn.classList.add("cd");
   const cp = Math.cos(fl.pitch), dir = new THREE.Vector3(-Math.sin(yaw) * cp, Math.sin(fl.pitch) - 0.12, -Math.cos(yaw) * cp).normalize();
-  const g = new THREE.Group(), body = new THREE.Mesh(misGeo, misMat), fire = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.3), flameMat);
+  const g = new THREE.Group(), body = new THREE.Mesh(misGeo, misMat), fire = new THREE.Mesh(flameGeo, flameMat);
   fire.position.z = 0.45; g.add(body, fire);
   g.position.set(px + dir.x * 1.2, py - 0.35, pz + dir.z * 1.2); scene.add(g);
   missiles.push({ g, v: dir.multiplyScalar(MIS_SPEED + fl.v), t: 0 }); thwip();
@@ -1161,16 +1159,18 @@ function step(dt) {
   // 标记
   let near = null;
   for (const m of markers) {
-    m.s.position.y = m.y + Math.sin(tAll * 2 + m.y) * 0.15; m.ring.rotation.z += dt;
-    const dist = Math.hypot(m.s.position.x - px, m.s.position.z - pz);
-    if (dist < 2.6) { near = m; if (!m.found) { m.found = true; m.ring.material.color.set(0x7affb0); updHud(); } }
+    const dist = Math.hypot(m.x - px, m.z - pz);
+    if (dist < 2.6) { near = m; if (!m.found) { m.found = true; updHud(); } }
   }
-  if (near) { card.style.display = "block"; card.replaceChildren();
-    if (near.ev.tag) { const tag = document.createElement("div"); tag.className = "tag"; tag.textContent = near.ev.tag; card.appendChild(tag); }
-    card.appendChild(document.createTextNode((near.ev.icon || "") + " "));
-    const who = document.createElement("b"); who.textContent = near.ev.who || ""; card.appendChild(who);
-    card.appendChild(document.createTextNode("：")); const what = document.createElement("span"); what.textContent = near.ev.what || ""; card.appendChild(what); }
-  else card.style.display = "none";
+  if (near !== shownMarker) {
+    shownMarker = near;
+    if (near) { card.style.display = "block"; card.replaceChildren();
+      if (near.ev.tag) { const tag = document.createElement("div"); tag.className = "tag"; tag.textContent = near.ev.tag; card.appendChild(tag); }
+      card.appendChild(document.createTextNode((near.ev.icon || "") + " "));
+      const who = document.createElement("b"); who.textContent = near.ev.who || ""; card.appendChild(who);
+      card.appendChild(document.createTextNode("：")); const what = document.createElement("span"); what.textContent = near.ev.what || ""; card.appendChild(what); }
+    else card.style.display = "none";
+  }
   // 火山烟
   { const a = smoke.geometry.attributes.position.array; const vol = hasIcon("🌋") ? 1 : 0.35;
     smokeState.forEach((s, i) => { s.t += dt * vol; if (s.t > 6) s.t = 0; const r = s.t * 0.5;
@@ -1211,7 +1211,11 @@ function step(dt) {
       if (s.p[1] < ground(Math.min(N - 1, Math.max(0, s.p[0])), Math.min(N - 1, Math.max(0, s.p[2])))) s.p = null; else { a[i * 3] = s.p[0]; a[i * 3 + 1] = s.p[1]; a[i * 3 + 2] = s.p[2]; } });
     boltSpark.geometry.attributes.position.needsUpdate = true; }
   if (waterSurf) { const wa = waterSurf.geometry.attributes.position, arr = wa.array;
-    for (let i = 0; i < arr.length; i += 3) arr[i + 2] = Math.sin(arr[i] * 0.7 + tAll * 1.6) * 0.06 + Math.cos(arr[i + 1] * 0.9 + tAll * 1.2) * 0.05; wa.needsUpdate = true; }
+    for (let x = 0; x < waveCols.length; x++) waveCols[x] = Math.sin(arr[x * 3] * 0.7 + tAll * 1.6) * 0.06;
+    for (let i = 0; i < arr.length;) {
+      const row = Math.cos(arr[i + 1] * 0.9 + tAll * 1.2) * 0.05;
+      for (let x = 0; x < waveCols.length; x++, i += 3) arr[i + 2] = waveCols[x] + row; }
+    wa.needsUpdate = true; }
   clouds.children.forEach(c => { c.position.x += dt * 0.6; if (c.position.x > N * 1.4) c.position.x = -N * 0.4; });
   if (bubbles) { const a = bubbles.geometry.attributes.position.array; bubState.forEach((b, i) => { b.t += dt; const [vx, vz] = vents[b.v], y0 = H[vx][vz] + 1.6, top = seaLevel + 0.8;
       if (y0 + b.t * 1.2 > top) b.t = 0; a[i * 3] = vx + 0.5 + Math.sin(b.t * 3 + i) * 0.15; a[i * 3 + 1] = y0 + b.t * 1.2; a[i * 3 + 2] = vz + 0.5 + Math.cos(b.t * 2 + i) * 0.15; }); bubbles.geometry.attributes.position.needsUpdate = true; }
@@ -1263,7 +1267,9 @@ function stromaNear() { const i = stromas.findIndex(o => Math.hypot(px - o.x - 0
 let perfT = 0, perfN = 0, perfUp = 0, mapT = 0;
 function autoRes(raw) { perfT += raw; perfN++; if (perfT < 2) return; const avg = perfT / perfN; perfT = perfN = 0;
   if (avg > 0.022 && dpr > 1) { dpr = Math.max(1, dpr - 0.2); renderer.setPixelRatio(dpr); perfUp = 0; }
-  else if (avg < 0.012 && dpr < DPR_MAX && ++perfUp >= 3) { dpr = Math.min(DPR_MAX, dpr + 0.2); renderer.setPixelRatio(dpr); perfUp = 0; } }
+  else if (avg < 0.018 && dpr < DPR_MAX) {
+    if (++perfUp >= 3) { dpr = Math.min(DPR_MAX, dpr + 0.2); renderer.setPixelRatio(dpr); perfUp = 0; } }
+  else perfUp = 0; }
 renderer.shadowMap.needsUpdate = true;
 function loop() { const raw = clock.getDelta(), dt = Math.min(0.05, raw); tPre += dt; autoRes(Math.min(raw, 0.2)); dome.position.copy(camera.position);
   if (started) { step(dt); introCam(dt); if ((mapT -= dt) <= 0) { mapT = 0.1; drawMap(); } stromaNear(); } else { overview(tPre); scene.fog.far = N * 2.4; }
