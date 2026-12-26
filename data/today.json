@@ -1,226 +1,226 @@
 {
  "world": "豆星",
- "day": 285,
- "day_from": 281,
- "day_to": 285,
- "day_label": "第 281–285 天",
- "issue": 82,
+ "day": 290,
+ "day_from": 286,
+ "day_to": 290,
+ "day_label": "第 286–290 天",
+ "issue": 83,
  "sim_days": 5,
  "more_tomorrow": false,
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "era": "登陆纪",
- "season": "春",
- "weather": "雨",
- "moon": 5,
+ "season": "夏",
+ "weather": "大风",
+ "moon": 2,
  "rust": 0,
  "stromatolites": [
   {
-   "h": 27,
-   "layers": 4,
+   "h": 28,
+   "layers": 5,
    "red": 3,
    "shape": "尖尖的锥子",
    "fabric": "纹层",
-   "match": 0.66,
+   "match": 0.55,
    "id": 0,
    "kind": "丝状",
    "cols": [
     "sss",
     "sspsss",
     "sssspsss",
-    "ssppssppss",
+    "ssppssppssp",
     "spppppppppppppssss",
-    "brrrrpppppppppppppss",
-    "brrrprsrpppppppppppppss",
-    "brrrprrrrrrppppppppppppppss",
-    "prrrrpppppppppppppppppss",
-    "spppppppppppppppppss",
-    "sspppppppppppppss",
-    "ssssspppppsss",
+    "brrrrpppppppppppppssp",
+    "brrrprsrpppppppppppppsspp",
+    "brrrprrrrrrppppppppppppppssp",
+    "prrrrpppppppppppppppppssp",
+    "spppppppppppppppppsspp",
+    "sspppppppppppppsspp",
+    "ssssspppppssspp",
     "ssss"
    ]
   },
   {
-   "h": 20,
-   "layers": 5,
+   "h": 22,
+   "layers": 6,
    "red": 1,
    "shape": "疙疙瘩瘩的小丘",
    "fabric": "凝块",
-   "match": -0.12,
+   "match": -0.08,
    "id": 1,
    "kind": "球状",
    "cols": [
     "ppppspppps",
     "sppppsppppspp",
-    "sssppppppppppp",
+    "ssspppppppppppppp",
     "prrrrrrssppppppss",
     "spprpprrpppppppppp",
-    "brrrppppppssspppspp",
-    "brrrssppssppppppppps",
-    "brrsppsppppsssspsp",
+    "brrrppppppssspppspppp",
+    "brrrssppsspppppppppspp",
+    "brrsppsppppsssspspp",
     "sprrrpprppssppsppppp",
     "prrrrpppppppsspppspp",
     "ssppppspsppspppps",
     "sppsppsspsppppss",
-    "pppppppsppppppp"
+    "pppppppspppppppp"
    ]
   },
   {
-   "h": 28,
-   "layers": 5,
+   "h": 31,
+   "layers": 6,
    "red": 2,
    "shape": "尖尖的锥子",
    "fabric": "纹层",
-   "match": 0.45,
+   "match": 0.53,
    "id": 2,
    "kind": "丝状",
    "cols": [
     "sssssss",
-    "spsspssss",
-    "ssppspppsspppsss",
-    "sssspppppppppsspppsp",
-    "prrspppppppppppppssppsp",
-    "brrppprrsrppppppppppsspppsp",
-    "brrrrsrssppppppppppppsspppps",
-    "brrprrsppppppppppssppppsp",
-    "pprrspppppppppssppppsp",
-    "ppppsppppppssppppsp",
-    "sspsppsssssppss",
-    "sspssppsss",
+    "spsspssssp",
+    "ssppspppsspppsssp",
+    "sssspppppppppsspppsppp",
+    "prrspppppppppppppssppspppp",
+    "brrppprrsrppppppppppsspppsppp",
+    "brrrrsrssppppppppppppssppppsppp",
+    "brrprrsppppppppppssppppsppp",
+    "pprrspppppppppssppppsppp",
+    "ppppsppppppssppppsppp",
+    "sspsppsssssppsspp",
+    "sspssppsssp",
     "ssssssss"
    ]
   },
   {
    "h": 16,
-   "layers": 6,
+   "layers": 7,
    "red": 0,
    "shape": "疙疙瘩瘩的小丘",
    "fabric": "凝块",
-   "match": -0.0,
+   "match": -0.05,
    "id": 3,
    "kind": "球状",
    "cols": [
-    "pssss",
-    "ppsppp",
+    "psssspp",
+    "ppspppp",
     "ppppppspppp",
-    "psssssppssspp",
+    "psssssppssspppp",
     "sspppppppppppppp",
     "brsppppspppppp",
-    "bpppppssppspps",
+    "bpppppssppsppspp",
     "bsppppssppppsp",
     "sppppsspppps",
     "sppspppppsss",
     "sppppppppppp",
     "ppppppppsp",
-    "sspsssppp"
+    "sspsssppppp"
    ]
   }
  ],
- "rain": 2,
- "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=285",
+ "rain": 0,
+ "image": "https://raw.githubusercontent.com/vitawell/tiny-planet/main/data/planet.png?d=290",
  "stats": {
-  "地表温度°C": 27,
+  "地表温度°C": 26,
   "海洋%": 70,
   "大气%": 100,
   "有机物": 100,
-  "氧气%": 36.24,
+  "氧气%": 37.44,
   "海水铁%": 0,
   "现存物种": 21,
   "灭绝物种": 0
  },
  "trend": {
-  "地表温度°C": "25→27",
-  "氧气%": "35.12→36.24"
+  "地表温度°C": "27→26",
+  "氧气%": "36.24→37.44"
  },
  "species": [
   {
    "name": "泡芽藻",
    "kind": "藻类",
-   "pop": 4462,
+   "pop": 4765,
    "born": 103
   },
   {
    "name": "铃砂菌",
    "kind": "微生物",
-   "pop": 391,
+   "pop": 378,
    "born": 39
   },
   {
    "name": "泡圆水母",
    "kind": "软体",
-   "pop": 301,
+   "pop": 306,
    "born": 229,
    "hunter": true
   },
   {
-   "name": "圆绒菌",
-   "kind": "微生物",
-   "pop": 241,
-   "born": 61
-  },
-  {
    "name": "苔噗菌",
    "kind": "微生物",
-   "pop": 228,
+   "pop": 245,
    "born": 104
   },
   {
-   "name": "噗圆菌",
+   "name": "圆绒菌",
    "kind": "微生物",
-   "pop": 176,
-   "born": 64
+   "pop": 243,
+   "born": 61
   },
   {
    "name": "跳毛苔",
    "kind": "苔藓",
-   "pop": 160,
+   "pop": 226,
    "born": 258
+  },
+  {
+   "name": "噗圆菌",
+   "kind": "微生物",
+   "pop": 206,
+   "born": 64
   },
   {
    "name": "蓝砂菌",
    "kind": "微生物",
-   "pop": 154,
+   "pop": 157,
    "born": 54
   },
   {
    "name": "芽毛菌",
    "kind": "微生物",
-   "pop": 134,
-   "born": 172
-  },
-  {
-   "name": "雾圆菌",
-   "kind": "微生物",
    "pop": 131,
-   "born": 91
+   "born": 172
   },
   {
    "name": "噗铃菌",
    "kind": "微生物",
-   "pop": 126,
+   "pop": 120,
    "born": 123
+  },
+  {
+   "name": "雾圆菌",
+   "kind": "微生物",
+   "pop": 115,
+   "born": 91
   },
   {
    "name": "豆咕菌",
    "kind": "微生物",
-   "pop": 107,
+   "pop": 115,
    "born": 124
   },
   {
    "name": "圆芽菌",
    "kind": "微生物",
-   "pop": 103,
+   "pop": 94,
    "born": 163
   },
   {
    "name": "蓝软菌",
    "kind": "微生物",
-   "pop": 98,
+   "pop": 79,
    "born": 135
   },
   {
    "name": "毛糖菌",
    "kind": "微生物",
-   "pop": 82,
+   "pop": 77,
    "born": 67
   },
   {
@@ -232,78 +232,78 @@
   {
    "name": "叮泡菌",
    "kind": "微生物",
-   "pop": 60,
+   "pop": 72,
    "born": 226
-  },
-  {
-   "name": "软芽鱼",
-   "kind": "鱼",
-   "pop": 48,
-   "born": 270,
-   "hunter": true
   },
   {
    "name": "绒光鱼",
    "kind": "鱼",
-   "pop": 47,
+   "pop": 66,
    "born": 280,
    "hunter": true
   },
   {
    "name": "雾软菇",
    "kind": "真菌",
-   "pop": 30,
+   "pop": 43,
    "born": 268
+  },
+  {
+   "name": "软芽鱼",
+   "kind": "鱼",
+   "pop": 43,
+   "born": 270,
+   "hunter": true
   },
   {
    "name": "蓝芽水母",
    "kind": "软体",
-   "pop": 15,
+   "pop": 10,
    "born": 205
   }
  ],
  "events": [
   {
    "icon": "🦠",
-   "who": "苔噗菌",
-   "what": "在热泉边挤成一团团，数量约 217。",
-   "day": 281,
-   "tag": "第281天"
+   "who": "芽毛菌",
+   "what": "在热泉边挤成一团团，数量约 118。",
+   "day": 286,
+   "tag": "第286天"
   },
   {
    "icon": "🦠",
-   "who": "叮噗菌",
-   "what": "又分裂了好几轮，现在约 72 个。",
-   "day": 281,
-   "tag": "第281天"
+   "who": "噗铃菌",
+   "what": "在热泉边挤成一团团，数量约 122。（5 天里 2 次）",
+   "day": 287,
+   "tag": "第287天"
+  },
+  {
+   "icon": "🦠",
+   "who": "圆芽菌",
+   "what": "又分裂了好几轮，现在约 100 个。",
+   "day": 287,
+   "tag": "第287天"
+  },
+  {
+   "icon": "🌿",
+   "who": "跳毛苔",
+   "what": "在岸边石缝里又铺开一小片。",
+   "day": 288,
+   "tag": "第288天"
+  },
+  {
+   "icon": "🌧️",
+   "who": "雨",
+   "what": "中雨下了一整天，海洋覆盖到 70%。（5 天里 4 次）",
+   "day": 289,
+   "tag": "第289天"
   },
   {
    "icon": "⚡",
    "who": "闪电",
-   "what": "劈进浅海，水里多了一些奇怪的小分子。",
-   "day": 282,
-   "tag": "第282天"
-  },
-  {
-   "icon": "🦠",
-   "who": "蓝软菌",
-   "what": "又分裂了好几轮，现在约 102 个。",
-   "day": 282,
-   "tag": "第282天"
-  },
-  {
-   "icon": "🦠",
-   "who": "雾圆菌",
-   "what": "在热泉边挤成一团团，数量约 140。（5 天里 2 次）",
-   "day": 283,
-   "tag": "第283天"
-  },
-  {
-   "icon": "🦠",
-   "who": "圆绒菌",
-   "what": "在热泉边挤成一团团，数量约 232。",
-   "day": 283,
-   "tag": "第283天"
+   "what": "劈进浅海，水里多了一些奇怪的小分子。（5 天里 3 次）",
+   "day": 289,
+   "tag": "第289天"
   }
  ]
 }
